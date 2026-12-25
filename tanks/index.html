@@ -221,7 +221,7 @@ const WPN=[
  [{t:"b",v:31,r:36,cd:.6,bn:3,sz:1.9,ac:.56},{n:2,sp:.16,bn:4},{n:3,ch:1}],
  [{t:"l",zig:1,r:15,cd:.85,w:2.6,ch:2,ac:.95},{ch:4},{r:19,ch:6}],
  [{t:"l",r:13,cd:.26,w:2.1,vp:.5,ac:.95},{r:15,vp:.7},{r:17,ch:1}]];
-const WM=[.9,1,.9,1.15,1.03,1,1.12,1.35,1,.92,1.14,1.25];
+const WM=[.95,1,1.02,1.12,1.03,1.05,1.14,1.18,1,.92,1.14,1.25];
 function fuse(ts,ck=1){ const w=ts[0]||0,l=clamp(ts.length,1,3),k=w+"|"+l+"|"+ck; if(FC[k]) return FC[k]; const c={nm:GUNS[w].n}; for(let i=0;i<l;i++) Object.assign(c,WPN[w][i]); c.n=c.n||1; c.bu=c.bu||1; c.c=SHOT[ck]||"#fff"; c.wi=w; const cost=(c.br?.85:1)*(c.ch?.8:1)*(c.R?.9:1)*(c.sl?.8:1)*(c.ic?.86:1)*(c.vp?.72:1)*(c.t==="f"?1.08:1); c.dm=B0*LVB[l-1]*c.cd/(c.bu*c.n*c.ac)*cost*WM[w]; return FC[k]=c }
 const cfgOf=f=>fuse(f.st.map(v=>v>>3),f.ck);
 const AW=["გარდაქმნების მეფე","ვარსკვლავების მომრევი","ყუთების მონადირე","შურისმაძიებელი","ფეიერვერკი"], AU=["ჯერ გარდაიქმნა","გარდაქმნილი ააფეთქა","ყუთი აიღო","ჯერ იძია შური","ჯერ აფეთქდა"];
