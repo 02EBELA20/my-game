@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ინვესტორის კუნძული</title>
+<meta name="claude:search" content="A Georgian-language 3D block-world game that teaches investing. The player picks a job, mines for income, sets a lifestyle budget, then splits money between savings, bonds, funds, one stock, retirement and debt, each shown as a building on a voxel island. Twenty simulated years with crashes, scams, home buying and emergencies, quizzes and a final report. Two to four friends can compete from one link in the same market. Investing simulator, financial literacy, mining sandbox.">
+<meta property="og:title" content="ინვესტორის კუნძული"><meta property="og:description" content="ვინ უკეთ დააბანდებს ფულს? შემოდი ლინკით, გადმოწერა არ უნდა.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a1c3d;--paper:#fffaf0;--line:#e9dcc6;--gold:#ffc22e;--go:#e8452c;--up:#0d7d4a;--down:#c42b2b;--deep:#17405c;--warn:#b86a00}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fd0ea;color:var(--ink);font:500 16px/1.4 "Noto Sans Georgian",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px}
+button:focus-visible{outline:3px solid #1b7fd1;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+b,h1,h2,h3{font-weight:900}h1,h2,h3,p{margin:0}
+.up{color:var(--up)}.down{color:var(--down)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#hud{position:fixed;inset:8px 8px auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;max-width:620px;margin:auto;align-items:stretch;pointer-events:none}
+#hud>*{background:var(--deep);color:#fff;border-radius:14px;padding:7px 9px;pointer-events:auto;font-size:13px;line-height:1.25}
+#hud b{font-size:18px;display:block}
+#fr{height:8px;border-radius:5px;background:#ffffff38;overflow:hidden;margin-top:4px}#fr i{display:block;height:100%;width:0;background:var(--gold);transition:width .6s}
+#bk{font-weight:700}
+.lab{position:fixed;left:0;top:0;transform:translate(-50%,-100%);background:#fffaf0ee;border-radius:11px;padding:3px 9px;min-height:0;font-size:13px;line-height:1.2;font-weight:700;text-align:center;white-space:nowrap;box-shadow:0 2px 0 #0003}
+.lab b{display:block;font-size:14px}
+.fly{position:fixed;font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 0 #000a,0 0 6px #000a;pointer-events:none;transform:translate(-50%,-50%);transition:transform .9s ease-out,opacity .9s}
+#vs{position:fixed;top:76px;left:8px;right:8px;max-width:620px;margin:auto;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}#vs span{flex:1 0 auto;background:#fffaf0;border-left:7px solid var(--c,#999);border-radius:9px;padding:3px 8px;font-size:13px;line-height:1.35;white-space:nowrap}#vs .off{opacity:.65}
+#ts{position:fixed;left:50%;top:34%;transform:translate(-50%,-12px);background:var(--ink);color:#fff;font-weight:900;font-size:18px;border-radius:16px;padding:10px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:9;text-align:center;max-width:88vw}#ts.on{opacity:1;transform:translate(-50%,0)}
+.pl2{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0}.pl2>u{width:38px;height:38px;border-radius:11px;background:var(--c);color:#fff;font-weight:900;font-size:19px;display:grid;place-items:center;text-decoration:none}.pl2 p{display:flex;justify-content:space-between;gap:8px;margin:0!important}.pl2 small{font-size:14px;font-weight:500}
+.mx{display:flex;height:11px;border-radius:5px;overflow:hidden;background:#eadfcb;margin-top:3px}.mx i{display:block;height:100%}
+.ky{white-space:nowrap;margin-right:6px;font-weight:700}.ky::before{content:'';display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:4px;vertical-align:-1px}
+.sy{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}.sy button{background:#eadfcb;font-weight:700;font-size:14px;padding:4px}
+.fr{border-top:1px solid var(--line);padding:5px 0}.sc p{display:grid;grid-template-columns:minmax(0,1fr) 74px 46px;gap:8px;align-items:center;font-size:13px;margin:0 0 3px!important}.sc u{height:9px;border-radius:5px;background:#eadfcb;overflow:hidden}.sc i{display:block;height:100%;background:var(--c)}.sc b{text-align:right}
+input{width:100%;height:50px;font:700 18px "Noto Sans Georgian",sans-serif;color:var(--ink);background:#fff;border:2px solid var(--deep);border-radius:13px;padding:0 13px;user-select:text;-webkit-user-select:text}
+.url{font-size:14px;font-weight:700;background:#f3e8d3;border-radius:11px;padding:9px 11px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#mc .vsb{background:var(--deep);color:#fff;text-align:center;font-weight:900;font-size:17px}
+#sh{position:fixed;left:0;right:0;bottom:0;max-width:620px;margin:auto;background:var(--paper);border-radius:22px 22px 0 0;max-height:55vh;display:flex;flex-direction:column;box-shadow:0 -5px 22px #0004}
+#sb{overflow-y:auto;padding:12px 14px 6px;flex:1;touch-action:pan-y}
+#sf{padding:8px 14px max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
+#sf:empty{display:none}
+.go{flex:1;background:var(--go);color:#fff;font-weight:900;font-size:19px;padding:11px;box-shadow:0 5px 0 #96230f}
+.go:active{transform:translateY(4px);box-shadow:none}
+.al{flex:1;background:#eadfcb;font-weight:700;padding:11px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.top b{font-size:25px;line-height:1.1}
+.seg{display:flex;gap:5px;margin-bottom:8px}.seg button{flex:1;background:#eadfcb;font-weight:700;padding:4px}.seg .on{background:var(--deep);color:#fff}
+.sm{font-size:14px}.seg [data-life]{font-size:13px;padding:4px 1px;flex:1 1 auto}.seg [data-mj]{font-size:14px;padding:4px 2px;flex:1 1 auto}.mid{color:var(--warn)}
+h3{font-size:18px;margin:14px 0 5px}
+.gs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}.gs>div{background:#f3e8d3;border-radius:13px;padding:7px 10px;font-size:13px;line-height:1.25}.gs b{display:block;font-size:16px}.gs u{display:block;height:7px;border-radius:4px;background:#dccdb1;overflow:hidden;margin-top:4px}.gs u i{display:block;height:100%}
+.tabs{display:flex;gap:4px;border-bottom:3px solid var(--deep);margin-bottom:9px}.tabs button{flex:1;background:#eadfcb;border-radius:12px 12px 0 0;font-weight:700;font-size:14px;padding:4px}.tabs .on{background:var(--deep);color:#fff}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:7px;align-items:center;border-top:1px solid var(--line);padding:7px 0}
+.row .nm{background:none;text-align:left;padding:0;line-height:1.25;display:grid;grid-template-columns:58px minmax(0,1fr);gap:9px;align-items:center}
+.row small{display:block;font-size:13px;opacity:.8}.row strong{display:block;font-size:17px;font-weight:900}
+.th{width:58px;height:58px;border-radius:13px;display:block;object-fit:cover}.big{display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:30vh;object-fit:cover;border-radius:16px;margin-bottom:12px}
+.rk{display:inline-flex;gap:2px;vertical-align:middle}.rk i{width:9px;height:9px;border-radius:3px}
+.row .pm{background:#eadfcb;font-weight:900;font-size:24px;padding:0;height:48px}.row .pl{background:var(--gold)}
+.ln{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:3px 0}.ln b{white-space:nowrap}.tot{border-top:2px solid var(--ink);margin-top:3px;font-size:17px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.two .al{font-size:14px;line-height:1.25}
+.do{margin:7px 0 0!important;border-top:1px dashed #0003;padding-top:7px}
+.lg{display:flex;gap:14px;font-size:13px;font-weight:700;flex-wrap:wrap}.lg span::before{content:'';display:inline-block;width:14px;height:5px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:middle}
+.hb{padding:5px 0 5px 34px;position:relative;margin:0!important;font-weight:700;opacity:.6}.hb::before{content:'';position:absolute;left:3px;top:7px;width:19px;height:19px;border-radius:6px;border:3px solid #b7a78a}.hb.y{opacity:1}.hb.y::before{background:var(--up);border-color:var(--up)}.hb.y::after{content:'';position:absolute;left:10px;top:10px;width:5px;height:10px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.les ol{margin:6px 0 0;padding-left:22px}.les li{margin-bottom:5px}
+.row.x{grid-template-columns:minmax(0,1fr) auto}.row.x button{background:var(--gold);font-weight:900;padding:6px 12px}
+.br{display:grid;grid-template-columns:92px minmax(0,1fr) 78px;gap:8px;align-items:center;font-size:14px;font-weight:700;padding:3px 0}
+.br div{height:15px;position:relative;background:linear-gradient(90deg,#0000 calc(50% - 1px),#a99 0 calc(50% + 1px),#0000 0)}
+.br i{position:absolute;top:0;bottom:0;border-radius:3px}
+.br span:last-child{text-align:right;font-weight:900;line-height:1.15}.br small{display:block;font-size:13px;font-weight:700}
+.les{background:#ffe9a8;border-radius:14px;padding:10px 12px;margin:9px 0 4px}.les b{display:block}
+.pips{display:flex;gap:5px;margin:8px 0}.pips i{flex:1;height:12px;border-radius:5px;background:#eadfcb}.pips .f{background:var(--gold)}
+#md{position:fixed;inset:0;background:#0f2537b0;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+#mc{background:var(--paper);border-radius:22px;padding:18px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto}
+#mc h2{font-size:25px;line-height:1.15;margin-bottom:8px}#mc p{margin-bottom:9px}
+#mc h1{font-size:36px;line-height:1.08;margin-bottom:10px}
+#mc .go,#mc .ch{width:100%;margin-top:8px}
+.ch{background:#eadfcb;font-weight:700;padding:11px 12px;text-align:left}
+.st{display:grid;grid-template-columns:40px minmax(0,1fr);gap:9px 11px;align-items:center;margin:12px 0}
+.st i{width:40px;height:40px;border-radius:9px;box-shadow:inset -6px -6px 0 #0002,inset 5px 5px 0 #fff5}
+.bk{border-top:1px solid var(--line);padding:9px 0}.bk.no{opacity:.45}
+.cmp{margin:7px 0}.cmp p{display:flex;justify-content:space-between;gap:8px;margin:0 0 3px!important;font-weight:700}
+.cmp div{height:20px;border-radius:6px;background:#eadfcb}.cmp i{display:block;height:100%;border-radius:6px;background:#8fb3c7}.cmp.me i{background:var(--go)}
+</style></head><body>
+<canvas id="gl"></canvas><div id="labs"></div>
+<div id="hud"><div>წელი<b id="hy">1/20</b></div><div><span id="hf">თავისუფლება 0%</span><b id="hn">$0</b><div id="fr"><i></i></div></div><div>განწყობა<b id="hj">60</b></div><button id="bk">წიგნი<b id="hl">0/16</b></button></div>
+<div id="vs" hidden></div><div id="ts" role="status"></div>
+<div id="sh" hidden><div id="sb"></div><div id="sf"></div></div>
+<div id="md"><div id="mc"><h1>ინვესტორის კუნძული</h1><p>იტვირთება…</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),T3=window.THREE;
+const {max,min,abs,floor,round,sin,cos,PI,log2}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=(a,b)=>a+random()*(b-a),hash=(a,b=0,c=0)=>{const s=sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-floor(s)};
+const gauss=()=>Math.sqrt(-2*Math.log(1-random()))*cos(2*PI*random());
+const $$=v=>(v<0?'−':'')+'$'+(abs(v)>=1e6?(abs(v)/1e6).toFixed(2)+' მლნ':round(abs(v)).toLocaleString('en-US'));
+const pc=v=>(v>=0?'+':'−')+abs(v*100).toFixed(v>-1&&abs(v)<.995?1:0)+'%';
+let src=Math.random,src2=null,YEARS=20;const random=()=>src(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ============ content ============ */
+// r: risk 1-5, bad: rough change in a crash year, lock: cannot be moved by hand
+const A={
+ cash:{n:'სკივრი',s:'ნაღდი ფული, 0%',r:1,bad:0,c:'#f2b01e',t:'ნაღდი ფული არ იკლებს, მაგრამ არც იზრდება. ფასები კი ყოველწლიურად იზრდება, ამიტომ იმავე თანხით ნელ-ნელა ნაკლებს იყიდი.',w:'ყოველდღიური ხარჯისთვის.'},
+ save:{n:'ბანკი',s:'დანაზოგი, ~3%',r:1,bad:.03,c:'#3f7fd6',t:'ბანკი მცირე პროცენტს გიხდის. ფული თითქმის უსაფრთხოა და ნებისმიერ დროს გამოიტან.',w:'საგანგებო ფონდისა და მალე დასახარჯი ფულისთვის.'},
+ bond:{n:'ციხე',s:'ობლიგაციები, ~4.5%',r:2,bad:-.03,c:'#8a7fa8',t:'ობლიგაცია სესხია: შენ ასესხებ სახელმწიფოს ან კომპანიას და პროცენტს გიხდიან. აქციებზე მშვიდია, მაგრამ ზოგ წელს ესეც იკლებს.',w:'რამდენიმე წლის შემდეგ საჭირო ფულისთვის და რყევის შესამცირებლად.'},
+ home:{n:'უბანი',s:'უძრავი ქონების ფონდი, ~7%',r:3,bad:-.17,c:'#e88a2e',t:'ფონდი ბევრ შენობას ფლობს. მოგება ქირიდან და ფასის ზრდიდან მოდის. მცირე თანხითაც შეხვალ და რემონტი შენი საქმე არ არის.',w:'გრძელვადიანი ფულის ნაწილისთვის.'},
+ idx:{n:'დიდი ხე',s:'ინდექს-ფონდი, ~10%',r:4,bad:-.32,c:'#2f9a4e',t:'ერთი ხე, ასობით ტოტი: ფონდი ერთდროულად ასობით კომპანიის პატარა წილს ყიდულობს. ცალკეულ წელს 30%-ზე მეტით შეიძლება დაეცეს.',w:'ფულისთვის, რომელიც 5-10 წელი ან მეტი არ დაგჭირდება.'},
+ stk:{n:'რაკეტა',s:'ერთი კომპანიის აქცია',r:5,bad:-.55,c:'#e0452f',t:'მთელი ფული ერთ კომპანიაშია. შეიძლება გაორმაგდეს, შეიძლება კომპანია გაკოტრდეს და ნული დარჩეს.',w:'მხოლოდ იმ ფულისთვის, რომლის მთლიანად დაკარგვას აიტან.'},
+ ret:{n:'შუქურა',s:'საპენსიო ანგარიში',r:4,bad:-.32,lock:1,c:'#d8486a',t:'აქ ფული ხელფასიდან ავტომატურად მოდის და დამსაქმებელიც გიმატებს. ის დიდი ხის მსგავსად იზრდება. აშშ-ში ამის მაგალითია 401(k).',w:'პენსიისთვის. ადრე გამოტანა ხშირად ჯარიმას და გადასახადს ნიშნავს.'}};
+const K=Object.keys(A),OPEN=K.filter(k=>!A[k].lock&&k!=='cash');
+const JOBS={drv:{n:'კურიერი',s:'შემოსავალი ყოველ წელს მერყეობს. ვალი არ გაქვს.',m:.95,v:.2,cash:2000},mas:{n:'ხელოსანი',s:'საშუალო და შედარებით სტაბილური შემოსავალი.',m:1.03,v:.08,cash:4000},prg:{n:'პროგრამისტი',s:'მაღალი შემოსავალი, მაგრამ $45,000 სასწავლო სესხი.',m:1.25,v:.05,cash:1000,loan:45000}};
+const LIFE=[['მოკრძალებული',24000,-5],['ჩვეულებრივი',30000,0],['მდიდრული',40000,8]];
+// title, lesson, real-life step, question, answers, right answer, why
+const L={
+ budg:['ბიუჯეტი','ჯერ დანაზოგი გადადე და დანარჩენი დახარჯე, არა პირიქით. შემოსავალი რომ იზრდება და ხარჯიც ზუსტად იმდენით იზრდება, არაფერი რჩება.','ჩაიწერე ბოლო 30 დღის ყველა ხარჯი და იპოვე ერთი, რომელიც არ გჭირდება.','ხელფასი $500-ით გაგეზარდა. რა გაზრდის შენს ქონებას ყველაზე საიმედოდ?',['უკეთესი ბინის ქირა','ნაწილის ავტომატურად გადადება','უფრო ძვირი მანქანა'],1,'რაც ავტომატურად გადაიდება, იმის დახარჯვას ვეღარ მოასწრებ.'],
+ infl:['ინფლაცია','ფასები დროთა განმავლობაში იზრდება. თუ ფული 0%-ით დევს და ფასები 3%-ით იზრდება, შენი ფული რეალურად გაღარიბდა.','ნახე, რამდენ პროცენტს გიხდის შენი დანაზოგის ანგარიში.','ანგარიში 2%-ს გიხდის, ფასები 4%-ით იზრდება. რა ხდება?',['მდიდრდები','არაფერი იცვლება','რეალურად ღარიბდები'],2,'ფული მეტია, მაგრამ ნაკლებს იყიდი: დაახლოებით 2%-ით ნაკლებს წელიწადში.'],
+ emer:['საგანგებო ფონდი','მოულოდნელი ხარჯი ყოველთვის მოდის. ხშირად ურჩევენ, რომ 3-6 თვის ხარჯი იქ გქონდეს, საიდანაც უცებ გამოიტან.','გამოთვალე შენი ერთი თვის აუცილებელი ხარჯი და გაამრავლე 3-ზე.','სად ჯობს საგანგებო ფონდის შენახვა?',['ერთი კომპანიის აქციაში','იქ, საიდანაც მალე და დაუკარგავად გამოიტან','საპენსიო ანგარიშზე'],1,'ფული მაშინ დაგჭირდება, როცა ბაზარიც შეიძლება დაცემული იყოს.'],
+ debt:['ძვირი ვალი','საკრედიტო ბარათის 22% უფრო სწრაფად იზრდება, ვიდრე აქციები საშუალოდ. ასეთი ვალის დაფარვა 22%-იანი დანაზოგის ტოლია.','ჩამოწერე შენი ვალები და თითოეულის პროცენტი. ყველაზე ძვირი თავში დაწერე.','გაქვს $3,000 და $3,000-ის ვალი 22%-ით. რომელს აქვს გარანტირებული შედეგი?',['ვალის დაფარვას','აქციის ყიდვას','ფულის სკივრში შენახვას'],0,'დაფარვა ზუსტად 22%-ს გიზოგავს. აქციის მოგება უცნობია.'],
+ match:['დამსაქმებლის დანამატი','თუ დამსაქმებელი საპენსიო ანგარიშზე შენს ფულს რაღაცას უმატებს, დანამატი ხელფასის ნაწილია. თუ არ ჩართავ, მას კარგავ.','ჰკითხე დამსაქმებელს, აქვს თუ არა დანამატი. თუ თვითდასაქმებული ხარ, მოძებნე SEP IRA და Roth IRA.','დებ $100-ს და კომპანია $50-ს გიმატებს. რამდენია დანამატი?',['5%','50%','150%'],1,'$50 არის $100-ის 50%, ჯერ კიდევ ბაზრის მოგებამდე.'],
+ scam:['თაღლითობა','„გარანტირებული დიდი მოგება“ თაღლითობის მთავარი ნიშანია. მაღალი მოგება ყოველთვის რისკთან ერთად მოდის. თუ გაჩქარებენ, გაჩერდი.','ფულის გადარიცხვამდე ყოველთვის 24 საათი დაიცადე და კომპანია ოფიციალურ რეესტრში შეამოწმე.','რომელია ყველაზე საეჭვო?',['„შეიძლება დაკარგო კიდეც“','„საკომისიო 0.1%-ია“','„40% თვეში, გარანტიით, მხოლოდ დღეს“'],2,'გარანტია, უზარმაზარი მოგება და ჩქარობა ერთად: სამივე ნიშანი.'],
+ insur:['დაზღვევა','დაზღვევა მცირე გარანტირებულ ხარჯს იხდი, რომ ერთმა უბედურებამ არ გაგაკოტროს. ის მოგებისთვის არ არის.','ნახე, რას ფარავს შენი დაზღვევა და რამდენია თვითრისკი (deductible).','რისი დაზღვევაა ყველაზე მნიშვნელოვანი?',['იაფი ნივთის','ისეთი ზარალის, რომელსაც თვითონ ვერ აიტან','რაც აქციაშია'],1,'პატარა ზარალს საგანგებო ფონდი ფარავს, დიდს კი დაზღვევა.'],
+ comp:['რთული პროცენტი','მოგებაც იწყებს მოგების მოტანას. თავიდან ეს თითქმის არ ჩანს, წლების მერე კი ზრდის დიდი ნაწილი სწორედ აქედან მოდის.','72 გაყავი პროცენტზე: გაიგებ, დაახლოებით რამდენ წელში გაორმაგდება ფული.','8%-იანი ზრდით ფული დაახლოებით რამდენ წელში გაორმაგდება?',['9','16','25'],0,'72 ÷ 8 = 9. ეს მიახლოებაა, ნამდვილი მოგება კი ყოველ წელს სხვადასხვაა.'],
+ crash:['კრახი და პანიკა','დაცემისას გაყიდვა ქაღალდზე არსებულ ზარალს ნამდვილად აქცევს. აღდგენას დრო სჭირდება და გარანტია არ არის, ამიტომ აქციებში ის ფული დებენ, რომელიც დიდხანს არ დასჭირდებათ.','ახლავე დაწერე ერთი წინადადება: რას გააკეთებ, თუ შენი ინვესტიცია 30%-ით დაეცა.','ფული 50%-ით დაეცა. რამდენით უნდა გაიზარდოს, რომ უკან დაბრუნდეს?',['50%','75%','100%'],2,'$100 → $50. $50-იდან $100-მდე ზრდა 100%-ია.'],
+ div:['დივერსიფიკაცია','ყველა კვერცხს ერთ კალათაში ნუ ჩადებ. თუ ფული სხვადასხვა ადგილასაა, ერთის დაცემა მთლიანად არ გაგანადგურებს.','ნახე, შენი ფულის რამდენი პროცენტია ერთ ადგილას.','რომელია ყველაზე გადანაწილებული?',['ერთი ცნობილი კომპანია','5 ტექნოლოგიური კომპანია','ფონდი ასობით კომპანიით'],2,'5 კომპანია ერთი დარგიდან ხშირად ერთად ეცემა.'],
+ stock:['ერთი აქცია','ერთი კომპანია შეიძლება გაფრინდეს ან გაქრეს. წინასწარ მუდმივად გამოცნობა პროფესიონალებსაც უჭირთ.','აქციის ყიდვამდე ჰკითხე თავს: მთლიანად რომ დაიკარგოს, რა შეიცვლება ჩემს ცხოვრებაში?','რამდენი შეიძლება დაკარგო ერთ აქციაში ჩადებული ფულიდან?',['მაქსიმუმ 30%','მაქსიმუმ ნახევარი','მთლიანად'],2,'თუ კომპანია გაკოტრდა, აქცია შეიძლება ნული გახდეს.'],
+ fee:['საკომისიო','წელიწადში 2% ცოტა ჩანს, მაგრამ ყოველ წელს მთელ თანხას აკლდება. 20-30 წელში ეს შენი ფულის დიდ ნაწილს შეჭამს.','ფონდის ყიდვამდე ნახე „expense ratio“.','ორი ერთნაირი ფონდია: 0.1% და 1.5% საკომისიოთი. რა განსხვავებაა?',['არაფერი','იაფი მეტს გიტოვებს','ძვირი უსაფრთხოა'],1,'თუ შიგნით იგივეა, მაღალი საკომისიო მხოლოდ შენს მოგებას ამცირებს.'],
+ skill:['ინვესტიცია საკუთარ თავში','უკეთესი წერაქვი უნარია: სწავლა, ლიცენზია, ენა. ის შემოსავალს ყოველწლიურად ზრდის და კრახი ვერ წაგართმევს.','აირჩიე ერთი უნარი, რომელიც შენს საათს უფრო ძვირს გახდის, და ნახე კურსის ფასი.','კურსი $1,000 ღირს და წელიწადში $2,000-ით მეტს გაშოვნინებს. რამდენ ხანში ამოიღებ?',['6 თვეში','2 წელში','არასდროს'],0,'$1,000 არის $2,000-ის ნახევარი, ანუ ნახევარი წელი.'],
+ bond:['რისკი და დრო','რაც უფრო მალე დაგჭირდება ფული, მით ნაკლები რისკი შეგიძლია აიღო. ობლიგაცია ნაკლებად იზრდება, მაგრამ ჩვეულებრივ ნაკლებადაც ეცემა.','დაყავი შენი ფული სამად: ახლა, 1-5 წელში და 5 წლის მერე საჭირო.','ფული ერთ წელში სახლის ბინად გჭირდება. სად არის ყველაზე სახიფათო?',['დანაზოგში','აქციებში','ნაღდად'],1,'აქციები ერთ წელში შეიძლება მკვეთრად დაეცეს და დასაბრუნებელი დრო არ გექნება.'],
+ house:['ქირა თუ ყიდვა','სახლის ფასი მხოლოდ იპოთეკა არ არის: პირველადი შენატანი, გადასახადი, რემონტი. ქირა დაკარგული ფული არ არის, თუ სხვაობას სხვაგან აბანდებ.','შეადარე შენი ქირა იმავე სახლის სრულ ყოველთვიურ ხარჯს: იპოთეკა + გადასახადი + დაზღვევა + რემონტი.','რა ავიწყდებათ ყველაზე ხშირად სახლის ყიდვისას?',['იპოთეკა','რემონტი და გადასახადი','სახლის ფერი'],1,'მოვლა და გადასახადი ხშირად ყოველწლიურად სახლის ფასის რამდენიმე პროცენტია.'],
+ free:['ფინანსური თავისუფლება','ცნობილი მიახლოებითი წესით, წელიწადში კაპიტალის დაახლოებით 4%-ს ხარჯავენ. თუ ეს შენს ხარჯებს ფარავს, მუშაობა უკვე არჩევანია. გარანტია არ არის.','შენი წლიური ხარჯი გაამრავლე 25-ზე. ეს შენი მიახლოებითი სამიზნეა.','წელიწადში $40,000-ს ხარჯავ. 4%-იანი წესით რამდენია სამიზნე?',['$400,000','$1,000,000','$4,000,000'],1,'$40,000 × 25 = $1,000,000.']};
+L.bond[3]='ფული ერთ წელში სახლის შესაძენად გჭირდება. სად არის ყველაზე სახიფათო?';L.insur[1]='დაზღვევაში მცირე თანხას რეგულარულად იხდი, რომ ერთმა უბედურებამ არ გაგაკოტროს. ის მოგებისთვის არ არის.';
+const NL=Object.keys(L).length;
+
+/* ============ state ============ */
+let KEY='kundzuli2',S;
+// a room replaces chance with its own repeatable sequence
+const hs=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const mul=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let sdc='';const setSeed=c=>{sdc=c||'';KEY=c?'kundzuli2-'+c:'kundzuli2';YEARS=c&&c[1]==='s'?10:20;src2=null};
+const seeded=(tag,f)=>{if(!sdc)return f();const o=src;src=mul(hs(sdc+tag+(S?S.y:0)));try{return f()}finally{src=o}};
+const fresh=()=>({v:2,y:1,ph:'mine',job:'mas',risk:null,a:{cash:0,save:0,bond:0,home:0,idx:0,stk:0,ret:0},debt:0,loans:[],hs:null,life:1,joy:60,ins:0,match:0,infl:1,skill:0,en:8,mined:0,vy:1,fee:0,les:[],q:[],okq:0,doneq:0,alt:{idx:0,save:0,cash:0},contrib:0,put:0,tr:[0,0,0,0,0],crashY:seeded('crash',()=>YEARS===10?4+floor(random()*4):6+floor(random()*6)),after:0,laid:0,ev:null,evs:null,won:0,bust:0,h2:[],step:5000,sold:0,held:0,tab:0,auto:0,plan:{save:10,bond:25,home:15,idx:50,stk:0},slip:null,maxDebt:0});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(room){push();netUI()}};
+const loanSum=()=>S.loans.reduce((s,l)=>s+l.b,0),owed=()=>S.debt+loanSum();
+const net=()=>K.reduce((s,k)=>s+S.a[k],0)+(S.hs?S.hs.v:0)-owed();
+const r100=v=>round(v/100)*100,RENT=12000;
+const living=()=>r100(LIFE[S.life][1]*S.infl-(S.hs?RENT*S.infl:0)),keep=()=>S.hs?r100(S.hs.v*.02):0,insc=()=>S.ins?r100(1300*S.infl):0,loanPay=()=>S.loans.reduce((s,l)=>s+min(l.p,l.b*(1+l.r)),0);
+const costs=()=>living()+keep()+insc()+loanPay();
+const freedom=()=>max(0,(K.reduce((s,k)=>s+(k==='cash'?0:S.a[k]),0)-S.debt-S.loans.reduce((s,l)=>s+(l.m?0:l.b),0))*.04/costs());
+const months=()=>(S.a.cash+S.a.save)/(costs()/12);
+const badYear=()=>K.reduce((s,k)=>s+S.a[k]*A[k].bad,0);
+const learn=k=>{if(S.les.includes(k))return'';S.les.push(k);S.q.push(k);hud();return`<div class="les"><b>ახალი გაკვეთილი: ${L[k][0]}</b>${L[k][1]}<p class="do"><b>ნამდვილ ცხოვრებაში:</b> ${L[k][2]}</p></div>`};
+const joy=n=>{S.joy=clamp(S.joy+n,0,100)};
+function hud(){$('hy').textContent=min(S.y,YEARS)+'/'+YEARS;$('hn').textContent=$$(net());const f=freedom();$('hf').textContent='თავისუფლება '+round(f*100)+'%';$('fr').firstChild.style.width=min(100,f*100)+'%';$('hl').textContent=S.les.length+'/'+NL;$('hj').textContent=round(S.joy);$('hj').style.color=S.joy<30?'#ff9c8a':S.joy>=80?'#9df0b8':''}
+
+/* ============ sound ============ */
+let ac,mute=false;function snd(f,t,d=.12,ty='triangle',v=.14){if(mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(t,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)}
+const chord=(...f)=>f.forEach((x,i)=>setTimeout(()=>snd(x,x*1.01,.35,'triangle',.11),i*90));
+addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}});
+
+/* ============ 3D world ============ */
+let W3=null;
+function tile(){ // soft bevel and grain so every block reads as a crafted cube
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#ececec';g.fillRect(0,0,64,64);for(let i=0;i<150;i++){g.fillStyle=random()<.5?'#ffffff50':'#0000000e';g.fillRect(floor(random()*16)*4,floor(random()*16)*4,4,4)}
+  g.fillStyle='#ffffffb0';g.fillRect(0,0,64,3);g.fillRect(0,0,3,64);g.fillStyle='#00000026';g.fillRect(0,61,64,3);g.fillRect(61,0,3,64);const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=4;return t}
+function world(){
+  const re=new T3.WebGLRenderer({canvas:$('gl'),antialias:true});re.outputEncoding=T3.sRGBEncoding;re.shadowMap.enabled=true;re.shadowMap.type=T3.PCFSoftShadowMap;re.toneMapping=T3.ACESFilmicToneMapping;re.toneMappingExposure=1.22;
+  const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(34,1,1,400),col=h=>new T3.Color(h).convertSRGBToLinear();
+  sc.background=col('#8fd8ee');sc.fog=new T3.Fog(col('#8fd8ee'),95,190);
+  const hemi=new T3.HemisphereLight(0xdff3ff,0x8a7a5a,.72);sc.add(hemi);
+  const sun=new T3.DirectionalLight(0xfff0d0,1.05);sun.position.set(-16,30,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sm=sun.shadow.camera;sm.left=sm.bottom=-22;sm.right=sm.top=22;sm.far=80;sun.shadow.bias=-.0012;sc.add(sun);
+  const box=new T3.BoxGeometry(1,1,1),mat=new T3.MeshLambertMaterial({color:0xffffff,map:tile()}),M=new T3.Matrix4(),Q=new T3.Quaternion(),P=new T3.Vector3(),V=new T3.Vector3();
+  // arr items: [x,y,z,color,sx,sy,sz]
+  function vox(arr,jit=.07){const m=new T3.InstancedMesh(box,mat,arr.length);arr.forEach((b,i)=>{const sx=b[4]||1;P.set(b[0],b[1],b[2]);V.set(sx,b[5]||sx,b[6]||sx);m.setMatrixAt(i,M.compose(P,Q,V));const c=col(b[3]),j=1+(hash(b[0]*3.1,b[1]*2.3,b[2]*1.7)-.5)*2*jit;c.multiplyScalar(j);m.setColorAt(i,c)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;return m}
+  // terrain
+  const t=[],top=(x,z)=>{ // mountain height
+    if(z>-6)return 0;const d=Math.hypot(x*.85,z+11),h=9.5-d*1.05+hash(x,z)*2.2;return abs(x)<4?max(5,floor(h)):max(0,floor(h))};
+  for(let x=-15;x<=15;x++)for(let z=-15;z<=14;z++){const r=Math.hypot(x,z*1.02)+hash(x*.7,z*.7)*1.6;if(r>14.6)continue;const e=r>12.7,h=top(x,z);
+    const path=(abs(x)<=1&&z>-6&&z<11)||((z===3||z===4)&&abs(x)<6)||(abs(z-9)<1&&abs(x)<4);
+    t.push([x,-.5,z,e?'#f3dc9c':path?'#d9b77c':['#6cc24a','#74cb50','#64b944'][floor(hash(x,z)*3)]]);
+    for(let k=1;k<=(e?1:3);k++)if(r>11)t.push([x,-.5-k,z,k>1?'#8b8494':'#a8713f']);
+    for(let k=0;k<h;k++)if(k>=h-2||z>=-7||top(x+1,z)<=k||top(x-1,z)<=k||top(x,z+1)<=k)t.push([x,k+.5,z,k>=7?'#f7fbff':k===h-1&&k<4?'#7cc255':['#8d879b','#9790a6','#827c91'][floor(hash(x,k,z)*3)]]);
+    if(!h&&!e&&!path&&hash(x+9,z)>.8&&!(abs(x)>4&&z>-4)){t.push([x,.18,z,['#ff6f91','#fff','#ffd23e'][floor(hash(z,x)*3)],.24,.3])}}
+  // mine frame, rails, trees
+  for(const x of[-3.1,3.1])t.push([x,2,-5.1,'#7a4a24',.7,4,.7]);t.push([0,4.2,-5.1,'#8a562c',7.4,.7,.8]);for(const x of[-2.2,2.2])t.push([x,3.5,-4.7,'#ffd45a',.4,.5,.4]);
+  const tr=(x,z,s)=>{t.push([x,s*.7,z,'#7a4a24',.6*s,1.5*s,.6*s]);for(const[a,b,c,w]of[[0,1.9,0,2],[0,2.9,0,1.3],[.5,1.6,.5,1.5]])t.push([x+a*s,b*s,z+c*s,['#2f8f3e','#3da24a','#288238'][floor(w*2)%3],w*s,1*s,w*s])};
+  for(const[x,z,s]of[[-11,-3,1.1],[11.2,-3.4,1.2],[-11.8,2.8,.9],[12,3,.9],[-12.4,-.6,.8],[-6,-5,.8],[6.3,-5,.9],[0,12,.8]])tr(x,z,s);
+  // dock, lamps, fences, well
+  for(let i=0;i<5;i++)t.push([0,-.75,13.4+i,'#a8713f',2.2,.25,.92]);for(const z of[14.2,17])for(const x of[-1,1])t.push([x,-1.1,z,'#7a4a24',.28,1.5,.28]);
+  for(const[x,z]of[[-1.9,-2.5],[1.9,-2.5],[-1.9,2.2],[1.9,6.2],[-1.6,11],[1.6,11]])t.push([x,.75,z,'#3b3352',.16,1.5,.16],[x,1.62,z,'#ffe9a0',.38,.38,.38],[x,1.88,z,'#3b3352',.46,.12,.46]);
+  t.push([-3.6,.35,1.4,'#9790a6',1.3,.7,1.3],[-3.6,.72,1.4,'#3fb6dc',.8,.1,.8],[-4.1,1.2,1.4,'#7a4a24',.14,1.5,.14],[-3.1,1.2,1.4,'#7a4a24',.14,1.5,.14],[-3.6,2,1.4,'#c4483a',1.5,.3,1.5]);
+  for(let i=0;i<9;i++){const q=i/9*6.28+.3,R=20+hash(i,7)*9,s=.8+hash(i,3)*1.5;t.push([cos(q)*R,-1.4,sin(q)*R*.8-4,'#8b8494',s*1.6,1.3,s*1.2]);if(i%3===0)t.push([cos(q)*R,-.6,sin(q)*R*.8-4,'#6cc24a',s,.5,s*.8])}
+  sc.add(vox(t,.05));
+  const seaG=new T3.PlaneGeometry(190,190,46,46),sea=new T3.Mesh(seaG,new T3.MeshPhongMaterial({color:col('#1f9fca'),flatShading:true,shininess:70,specular:0x6fb8cc,transparent:true,opacity:.93}));sea.rotation.x=-PI/2;sea.position.y=-1.6;sc.add(sea);
+  const foam=new T3.Mesh(new T3.RingGeometry(13.6,16.4,48),new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));foam.rotation.x=-PI/2;foam.position.y=-1.4;sc.add(foam);
+  const cl=[];for(let i=0;i<7;i++){const a=[];for(let j=0;j<5;j++)a.push([rnd(-3,3),rnd(-.4,.4),rnd(-1.2,1.2),'#ffffff',rnd(2,3.6),1.3,rnd(1.8,2.6)]);const c=vox(a,0);c.castShadow=false;c.position.set(rnd(-34,34),rnd(15,20),rnd(-40,-16));sc.add(c);cl.push(c)}
+  // rain
+  const rg=new T3.BufferGeometry(),rp=new Float32Array(900);for(let i=0;i<900;i+=3){rp[i]=rnd(-18,18);rp[i+1]=rnd(0,24);rp[i+2]=rnd(-14,16)}rg.setAttribute('position',new T3.BufferAttribute(rp,3));const rain=new T3.Points(rg,new T3.PointsMaterial({color:0xd6ecff,size:.22}));rain.visible=false;sc.add(rain);
+  // plots
+  const POS={stk:[-8,-1],idx:[8,-1],home:[-8,5.4],bond:[8,5.4],save:[-3.9,8.4],cash:[3.9,8.4],ret:[-10.6,10],me:[10.4,9.8]};
+  const lev=v=>v<=0?0:min(9,1+floor(log2(v/2500+1)*1.12));
+  const BU={
+   cash(l){const a=[[0,.7,0,'#8a5326',2.4,1.3,1.6],[0,.7,.82,'#ffcf40',.5,.6,.12],[0,1.55,-.7,'#a4652f',2.4,1.1,.35]];for(const x of[-1,1])a.push([x,.7,0,'#e0a52a',.22,1.36,1.66]);for(let i=0;i<l*9;i++){const r=i<14?.75:lerp(1,2.1,hash(i,3)),q=hash(i)*6.28;a.push(i<14?[cos(q)*r,1.45+hash(i,2)*l*.09,sin(q)*r*.6,'#ffcf2e',.36]:[cos(q)*r*1.1,.2+hash(i,5)*.4,sin(q)*r,i%3?'#ffcf2e':'#ffe27a',.38])}return a},
+   save(l){const h=1.3+l*.42,a=[[0,.15,0,'#d8cdb8',3.9,.3,3.1],[0,.3+h/2,-.2,'#fbf3e0',3.1,h,2.2],[0,h+.45,0,'#3f7fd6',3.8,.4,3],[0,h+.85,0,'#3571c4',2.6,.4,2.2],[0,h+1.35,0,'#ffcf40',.7,.7,.3],[0,.9,.93,'#6b4a2a',.7,1.2,.1]];for(const x of[-1.4,-.7,.7,1.4])a.push([x,.3+h/2,1.15,'#fff',.32,h,.32]);for(let k=1;k<l/2;k++)for(const x of[-1,0,1])a.push([x,1.2+k*.85,.93,'#8fc7f2',.4,.42,.1]);return a},
+   bond(l){const h=2+l*.55,a=[];for(let y=0;y<h;y++)a.push([0,y+.5,0,y&1?'#8a7fa8':'#9b91b8',2.7,1,2.7]);h>3&&a.push([0,h*.62,1.37,'#3b3352',.4,.9,.08]);const H=floor(h-.001)+1;for(const x of[-1.2,0,1.2])for(const z of[-1.2,0,1.2])if(x||z)a.push([x,H+.3,z,'#a79dc4',.6]);for(const x of[-1.75,1.75])a.push([x,1+l*.12,.9,'#7c719a',1.1,2+l*.24,1.1],[x,2.2+l*.24,.9,'#d8574a',1.3,.4,1.3]);a.push([0,H+1.4,0,'#6b4a2a',.14,2,.14],[.55,H+2.1,0,'#ffcf40',1,.6,.1],[0,.7,1.38,'#4a3a2a',.9,1.4,.1]);return a},
+   idx(l){const h=1.6+l*.42,r=1.3+l*.27,a=[[0,h/2,0,'#7a4a24',.7+l*.08,h,.7+l*.08],[.5,.2,.3,'#6a3f1e',.7,.4,.5],[-.5,.2,-.2,'#6a3f1e',.7,.4,.5]],C=['#2f9a4e','#3fb35c','#268543','#57c56b'];const s=.62;for(let x=-r;x<=r;x+=s)for(let y=-r*.75;y<=r*.8;y+=s)for(let z=-r;z<=r;z+=s){const d=Math.hypot(x,y*1.2,z);if(d<r&&d>r-1.05&&hash(x,y,z)>.1)a.push([x,h+r*.6+y,z,hash(z,x,y)>.93?['#ff5a4a','#ffd23e','#ff9ed0','#6fd6ff'][floor(hash(y,z,x)*4)]:C[floor(hash(x+5,y,z)*4)],s*1.04])}return a},
+   stk(l){const h=2+l*.55,a=[[0,.2,0,'#77718a',3,.4,3]];for(let y=0;y<h;y+=.6){a.push([0,1.1+y,0,'#f4f4f8',1.3,.62,.8],[0,1.1+y,0,'#e6e6ee',.8,.62,1.3])}a.push([0,h+1.2,0,'#e0452f',1.1,.6,1.1],[0,h+1.7,0,'#e0452f',.7,.6,.7],[0,h+2.15,0,'#ff7a5f',.34,.5,.34],[0,h*.62+.8,.66,'#4fb8ee',.5,.5,.1]);for(const[x,z]of[[1,0],[-1,0],[0,1],[0,-1]])a.push([x,1.1,z,'#e0452f',x?.6:.3,1.5,z?.6:.3]);a.push([0,.6,0,'#ff9d2e',.7,.5,.7]);return a},
+   home(l){const a=[],n=min(6,1+floor(l*.65));for(let i=0;i<n;i++){const x=(i%3-1)*1.65,z=i<3?.85:-1.05,h=.9+max(0,l-4)*.16*(1+(i%2)),c=['#f6d6a0','#f3b6a6','#bfe0d0','#f7efe0','#c9c4ee','#ffe08a'][i],r=['#c4483a','#3f7fd6','#8a5326','#2f8a7a','#a5416b','#d87a20'][i];a.push([x,h/2,z,c,1.25,h,1.25],[x,h+.18,z,r,1.5,.36,1.5],[x,h+.5,z,r,.95,.34,.95],[x-.2,.36,z+.64,'#6b4a2a',.34,.7,.06],[x+.32,h*.65,z+.64,'#8fd8f6',.3,.3,.06])}return a},
+   ret(l){const a=[[0,.4,0,'#8b8494',2.8,.8,2.8]],h=2.4+l*.55;for(let y=0;y<h;y+=.7){const w=1.7-y/h*.6;a.push([0,1.1+y,0,floor(y/.7+.1)%2?'#fff':'#d8486a',w,.72,w])}a.push([0,h+1.15,0,'#3b3352',1.7,.2,1.7],[0,h+1.6,0,'#fff2a8',.8,.8,.8],[0,h+2.15,0,'#d8486a',1.3,.35,1.3],[0,h+2.5,0,'#b8304f',.7,.4,.7],[0,.95,.9,'#6b4a2a',.5,.9,.1]);return a},
+   me(l){if(l<2)return[[0,.7,0,'#e8cfa0',2.2,1.4,1.9],[0,1.55,0,'#9a6a3c',2.6,.32,2.3],[0,1.85,0,'#8a5a30',1.8,.3,2],[-.3,.5,.97,'#6b4a2a',.5,1,.08],[.6,.85,.97,'#8fd8f6',.5,.5,.08]];return[[0,.95,0,'#fff3dc',3,1.9,2.4],[0,2,0,'#d8573f',3.5,.35,2.9],[0,2.35,0,'#c84a34',2.5,.4,2.5],[0,2.72,0,'#b83f2b',1.4,.36,2.1],[-.2,.6,1.22,'#2f6fb4',.6,1.2,.08],[.85,1.05,1.22,'#8fd8f6',.7,.6,.08],[-1.1,1.05,1.22,'#8fd8f6',.5,.6,.08],[1,2.9,-.5,'#8b8494',.4,1.2,.4],[-1.7,.35,1.4,'#3fa24a',.6,.6,.6],[1.8,.35,1.4,'#3fa24a',.6,.6,.6],[-1.7,.75,1.4,'#ff6f91',.3],[1.8,.75,1.4,'#ffd23e',.3]]},
+   ruin(){const a=[];for(let i=0;i<26;i++){const q=hash(i)*6.28,r=hash(i,2)*1.8;a.push([cos(q)*r,.2+hash(i,3)*.5,sin(q)*r,['#4a4456','#6b6478','#b03a2a','#2e2a38'][i%4],.3+hash(i,4)*.7])}return a}};
+  const pl={};for(const k of K){const g=new T3.Group();g.position.set(POS[k][0],0,POS[k][1]);g.scale.setScalar(1.12);
+    const b=vox([[0,.04,0,A[k].c,4.1,.12,3.7],[0,.08,0,'#efe3c8',3.7,.12,3.3]],.02);b.castShadow=false;g.add(b);
+    const sg=vox([[0,.6,0,'#7a4a24',.2,1.2,.2],[0,1.2,.05,'#fff3d6',1.5,.8,.16],[0,1.2,.15,A[k].c,.55,.55,.08]],.02);g.add(sg);
+    const hit=new T3.Mesh(new T3.BoxGeometry(4,4,3.6),new T3.MeshBasicMaterial({visible:false}));hit.position.y=2;hit.userData.k=k;g.add(hit);sc.add(g);pl[k]={g,sg,hit,m:null,l:-1,pop:1,h:2}}
+  const meG=new T3.Group();meG.position.set(POS.me[0],0,POS.me[1]);meG.scale.setScalar(1.1);sc.add(meG);let meL=0,meM=null;
+  function sync(){const ml=S.hs?2:1;if(ml!==meL){if(meM){meG.remove(meM);meM.dispose()}meL=ml;meM=vox(BU.me(ml));meG.add(meM)}for(const k of K){const p=pl[k],l=k==='stk'&&S.bust&&S.a.stk<=0?-2:lev(S.a[k]);if(l===p.l)continue;if(p.m){p.g.remove(p.m);p.m.dispose()}p.l=l;p.sg.visible=l===0;p.m=l===0?null:vox(l===-2?BU.ruin():BU[k](l));if(p.m){p.g.add(p.m);p.pop=0}p.h=l<=0?2:k==='cash'?2.4:k==='home'?2.6+max(0,l-4)*.3:k==='idx'?3.2+l*.84:k==='ret'?4.6+l*.55:3.6+l*.56}}
+  // life: boats, windmill, gulls, islanders
+  const boat=c=>{const g=new T3.Group();g.add(vox([[0,0,0,'#a8622e',2.6,.5,1.1],[1.4,.12,0,'#a8622e',.5,.5,.7],[0,.3,0,'#d99a55',2.2,.16,.8],[.1,1.6,0,'#7a4a24',.12,2.8,.12],[-.55,1.9,0,c,1.2,1.7,.08],[.6,1.6,0,'#fff',.8,1.1,.08]],.02));sc.add(g);return g},boats=[boat('#e8452c'),boat('#ffc22e'),boat('#2f9a4e')];
+  const mill=new T3.Group();mill.position.set(-12.2,0,-4.4);mill.add(vox([[0,1.2,0,'#f4ead4',1.7,2.4,1.7],[0,2.9,0,'#eadfc6',1.35,1.1,1.35],[0,3.7,0,'#c4483a',1.7,.6,1.7],[0,.6,.88,'#6b4a2a',.6,1.2,.08]],.03));const wing=new T3.Group();wing.position.set(0,3.2,.95);wing.add(vox([[0,1.2,0,'#fff',.42,2,.08],[0,-1.2,0,'#fff',.42,2,.08],[1.2,0,0,'#fff',2,.42,.08],[-1.2,0,0,'#fff',2,.42,.08],[0,0,.05,'#7a4a24',.4]],0));mill.add(wing);sc.add(mill);
+  const gulls=Array.from({length:6},(_,i)=>{const g=new T3.Group(),L=new T3.Group(),R=new T3.Group();g.add(vox([[0,0,0,'#fff',.2,.18,.6],[0,.02,.36,'#ffb02e',.1,.1,.18]],0));L.add(vox([[-.45,0,0,'#f2f6fa',.9,.07,.3]],0));R.add(vox([[.45,0,0,'#f2f6fa',.9,.07,.3]],0));g.add(L,R);g.L=L;g.R=R;g.o=i*1.05;sc.add(g);return g});
+  const folk=[['#e0567a','#5a3a2a'],['#3fa08a','#e0b050'],['#8a6fd0','#2a1c1c'],['#ee8a3c','#c9c9d4'],['#4f8fe0','#7a4526'],['#d8c23e','#3a2414']].map(([c,h],i)=>{const g=new T3.Group();g.add(vox([[-.13,.2,0,'#3b3352',.2,.4,.24],[.13,.2,0,'#3b3352',.2,.4,.24],[0,.68,0,c,.52,.56,.34],[0,1.18,0,'#f2bd8e',.44,.42,.42],[0,1.42,-.02,h,.5,.16,.48],[-.1,1.2,.22,'#2a1c3d',.07,.1,.03],[.1,1.2,.22,'#2a1c3d',.07,.1,.03]],0));g.t=[rnd(-5,5),rnd(1,10)];g.position.set(g.t[0],0,g.t[1]);g.w=i;sc.add(g);return g});
+  // ores
+  const ORE=[['ქვანახშირი','#2e2a38',4600,.36],['რკინა','#e0a07a',6000,.33],['ოქრო','#ffcf2e',8200,.21],['ალმასი','#5fe6f2',11500,.1]],ores=[];
+  function setOre(o){let r=src2?src2():random(),i=0;while(r>ORE[i][3]&&i<3)r-=ORE[i++][3];o.i=i;if(o.m){o.g.remove(o.m);o.m.dispose()}const a=[[0,0,0,'#8a8498',1.18]];for(let j=0;j<7;j++)a.push([rnd(-.42,.42),rnd(-.42,.42),.58,ORE[i][1],rnd(.18,.34),rnd(.18,.34),.16]);o.m=vox(a,.05);o.g.add(o.m);o.pop=0}
+  for(let y=0;y<3;y++)for(let x=0;x<4;x++){const g=new T3.Group();g.position.set((x-1.5)*1.28,.72+y*1.24,-4.9);const h=new T3.Mesh(new T3.BoxGeometry(1.3,1.3,1.3),new T3.MeshBasicMaterial({visible:false}));g.add(h);sc.add(g);const o={g,h,m:null,pop:1};h.userData.o=o;setOre(o);ores.push(o)}
+  // miner
+  const mi=new T3.Group(),part=(a,x,y,z)=>{const g=new T3.Group();g.position.set(x,y,z);g.add(vox(a,0));mi.add(g);return g};
+  part([[0,.95,0,'#2f64b8',.66,.72,.42],[0,1.15,.02,'#ffb23e',.68,.22,.44],[0,1.62,0,'#f2bd8e',.56,.52,.52],[0,1.92,0,'#ffc22e',.68,.2,.64],[0,2.06,0,'#ffd45a',.5,.14,.48],[0,1.95,.36,'#fffbe0',.2,.2,.12],[-.13,1.66,.27,'#2a1c3d',.09,.12,.04],[.13,1.66,.27,'#2a1c3d',.09,.12,.04],[0,1.48,.28,'#7a4526',.34,.1,.06]],0,0,0);
+  const lg=[-.17,.17].map(x=>part([[0,-.26,0,'#274f94',.26,.5,.3],[0,-.52,.05,'#4a2f1e',.28,.14,.4]],x,.6,0)),la=part([[0,-.26,0,'#ffb23e',.2,.56,.24]],-.45,1.25,0),ra=part([[0,-.26,0,'#ffb23e',.2,.56,.24],[0,-.5,.36,'#7a4a24',.1,.1,1.1],[0,-.5,.88,'#b9c6d4',.12,1,.16]],.45,1.25,0);
+  mi.scale.setScalar(1.15);mi.position.set(0,0,-1);sc.add(mi);const ms={x:0,z:-2.4,sw:0};
+  // flying bits
+  const bits=[];function burst(v,c,n){for(let i=0;i<n;i++){const b=new T3.Mesh(box,new T3.MeshLambertMaterial({color:col(c)}));b.scale.setScalar(rnd(.14,.3));b.position.copy(v);b.v=new T3.Vector3(rnd(-3,3),rnd(3,7),rnd(1,5));b.l=1;sc.add(b);bits.push(b)}}
+  let ds=60,tg=new T3.Vector3(0,1,2),vo=0,yaw=0,yw=0,mood=0,md=0,shk=0,foc=null;
+  let lp=-1,lcb=null;const DAY=2.9;
+  const at=new T3.Vector3(),pr=(x,y,z)=>{at.set(x,y,z).project(cam);return[(at.x+1)/2*innerWidth,(1-at.y)/2*innerHeight]};
+  function size(){re.setPixelRatio(min(devicePixelRatio||1,2));re.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight}addEventListener('resize',size);size();
+  const labs={};for(const k of K){const b=document.createElement('button');b.className='lab';b.onclick=()=>{if($('md').hidden)info(k)};$('labs').append(b);labs[k]=b}
+  function labels(ch){for(const k of K)labs[k].innerHTML=A[k].n+(ch&&S.a[k]+(ch[k].o||0)>0&&k!=='cash'?`<b class="${ch[k].r>=0?'up':'down'}">${pc(ch[k].r)}</b>`:`<b>${$$(S.a[k])}</b>`)}
+  let lt=0;
+  function frame(now){
+    const d=min(.05,(now-lt)/1000||0),T=now/1000;lt=now;const mine=S&&S.ph==='mine',asp=cam.aspect;
+    const sh=$('sh').hidden?0:$('sh').offsetHeight,free=max(.35,1-(sh+66)/innerHeight);
+    // fit: needed width and height in world units
+    const wide=mine?8.6:27,tall=mine?9:25,tn=Math.tan(17*PI/180),want=max(wide/2/(tn*asp),tall/2/(tn*free));
+    ds=lerp(ds,want,1-Math.exp(-d*3.5));V.set(0,mine?2.1:1.2,mine?-4.6:1.6);tg.lerp(V,1-Math.exp(-d*3.5));yw=lerp(yw,mine?yaw*.4:yaw,.12);
+    const pi=mine?.3:.82,j=calm?0:shk;shk*=.93;cam.position.set(tg.x+sin(yw)*cos(pi)*ds+rnd(-j,j),tg.y+sin(pi)*ds+rnd(-j,j),tg.z+cos(yw)*cos(pi)*ds);cam.lookAt(tg);
+    vo=lerp(vo,(sh-60)/2,1-Math.exp(-d*5));cam.setViewOffset(innerWidth,innerHeight,0,vo,innerWidth,innerHeight);
+    sc.fog.near=ds+26;sc.fog.far=ds+86;
+    md=lerp(md,mood,1-Math.exp(-d*2));const sk=col('#8fd8ee').lerp(col(mood<0?'#4d5a72':'#ffd99a'),abs(md)*(mood<0?1:.45));
+    let night=0,su=-.62;if(lp>=0){lp+=d/DAY;su=-.62+lp*PI*4;night=clamp(.5-cos(su+.62)*.5,0,1);const dusk=1-abs(night-.5)*2;sk.lerp(col('#ff9d6a'),dusk*.55).lerp(col('#0f1b45'),night*.86);yw+=d*.35*sin(lp*PI);if(lp>=1){lp=-1;const f=lcb;lcb=null;f&&f()}}
+    sun.position.set(sin(su)*27,30-night*8,20);re.toneMappingExposure=1.22-night*.35;sc.background.copy(sk);sc.fog.color.copy(sk);sun.intensity=1.15-max(0,-md)*.6-night*.95;hemi.intensity=.7-max(0,-md)*.2-night*.35;
+    rain.visible=md<-.4;if(rain.visible){const p=rg.attributes.position;for(let i=0;i<300;i++){let y=p.getY(i)-d*24;if(y<0)y+=24;p.setY(i,y)}p.needsUpdate=true}
+    {const p=seaG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,sin(x*.35+T*1.1)*.17+cos(y*.42-T*.9)*.17+sin((x+y)*.8+T*1.7)*.07)}p.needsUpdate=true}
+    boats.forEach((b,i)=>{const q=T*(.07+i*.015)+i*2.2,R=19+i*3.2;b.position.set(cos(q)*R,-1.15+sin(T*1.6+i)*.12,sin(q)*R*.8+1);b.rotation.y=-Math.atan2(cos(q)*.8,-sin(q));b.rotation.z=sin(T*1.3+i)*.06});
+    wing.rotation.z=T*(mood<0?2.6:.9);gulls.forEach((b,i)=>{const q=-T*.32-b.o,R=9+i%3*3;b.position.set(cos(q)*R,9.5+sin(T*.8+i)*.9+i%2,sin(q)*R*.7+2);b.rotation.y=-q+PI;const f=sin(T*8+i*2)*.55;b.L.rotation.z=-f;b.R.rotation.z=f});
+    const nf=S?clamp(1+floor(S.joy/17),1,6):4;folk.forEach((b,i)=>{b.visible=!mine&&i<nf;const dx=b.t[0]-b.position.x,dz=b.t[1]-b.position.z,q=Math.hypot(dx,dz);if(q<.15){if(random()<.012)b.t=random()<.5?[rnd(-1,1),rnd(-3,11)]:[rnd(-5.4,5.4),rnd(2.8,4.4)]}else{const v=d*(1+i%3*.25);b.position.x+=dx/q*v;b.position.z+=dz/q*v;b.rotation.y=Math.atan2(dx,dz);b.position.y=abs(sin(T*9+i))*.09}});
+    for(const c of cl){c.position.x+=d*.5;if(c.position.x>40)c.position.x=-40}foam.scale.setScalar(1+sin(T*1.2)*.012);
+    for(const k of K){const p=pl[k];if(p.m){p.pop=min(1,p.pop+d*2.6);const q=p.pop,e=1-(1-q)**3+sin(q*PI)*.12;p.m.scale.set(e,e,e)}}
+    for(const o of ores){o.pop=min(1,o.pop+d*4);o.g.scale.setScalar(max(.01,o.pop));if(o.i>1&&o.m)o.m.rotation.z=sin(T*3+o.g.position.x)*.03}
+    const tx=mine?ms.x:sin(T*.35)*2.2,tz=mine?-3.1:3.4+cos(T*.27)*1.6,dx=tx-mi.position.x,dz=tz-mi.position.z,dd=Math.hypot(dx,dz);
+    if(dd>.08){const s=min(dd,d*(mine?9:2.2));mi.position.x+=dx/dd*s;mi.position.z+=dz/dd*s;mi.rotation.y=Math.atan2(dx,dz);const w=sin(T*(mine?20:9))*.6;lg[0].rotation.x=w;lg[1].rotation.x=-w;la.rotation.x=-w}else{lg[0].rotation.x=lg[1].rotation.x=la.rotation.x=0;if(mine)mi.rotation.y=PI}
+    ms.sw=max(0,ms.sw-d*4);ra.rotation.x=ms.sw>0?-2.3+sin((1-ms.sw)*PI)*2.4:-.35;
+    for(let i=bits.length;i--;){const b=bits[i];b.v.y-=d*16;b.position.addScaledVector(b.v,d);b.rotation.x+=d*6;b.l-=d*1.1;if(b.l<=0){sc.remove(b);b.material.dispose();bits.splice(i,1)}}
+    re.render(sc,cam);
+    const show=S&&S.ph!=='mine'&&$('md').hidden;for(const k of K){const b=labs[k];const on=show&&lp<0&&(k!=='ret'||S.a.ret>0);b.style.display=on?'':'none';if(on){const lo=k==='save'||k==='cash'||k==='ret',[x,y]=lo?pr(POS[k][0]*1.06,0,POS[k][1]+2.4):pr(POS[k][0],pl[k].h*1.12+.3,POS[k][1]);b.style.transform=lo?'translate(-50%,0)':'';b.style.left=clamp(x,48,innerWidth-48)+'px';b.style.top=max($('vs').hidden?108:140,y)+'px'}}
+    requestAnimationFrame(frame)}
+  // input
+  const ray=new T3.Raycaster(),m2=new T3.Vector2();let dn=null;
+  $('gl').addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,w:yaw,m:0}});
+  $('gl').addEventListener('pointermove',e=>{if(!dn)return;const q=e.clientX-dn.x;dn.m=max(dn.m,abs(q));if(dn.m>9)yaw=clamp(dn.w-q*.006,-.9,.9)});
+  $('gl').addEventListener('pointerup',e=>{const c=dn;dn=null;if(!c||c.m>9||!S)return;m2.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);cam.updateMatrixWorld();ray.setFromCamera(m2,cam);
+    if(S.ph==='mine'){const h=ray.intersectObjects(ores.map(o=>o.h))[0];if(h)dig(h.object.userData.o)}else if($('md').hidden&&lp<0){const h=ray.intersectObjects(K.map(k=>pl[k].hit))[0];if(h)info(h.object.userData.k)}});
+  // portraits for lists and event cards, rendered from the same blocks
+  const man=(c,h,x=[])=>[[-.3,.5,0,'#3b3352',.45,1,.5],[.3,.5,0,'#3b3352',.45,1,.5],[0,1.65,0,c,1.2,1.3,.75],[-.8,1.7,0,c,.35,1.2,.5],[.8,1.7,0,c,.35,1.2,.5],[0,2.8,0,'#f2bd8e',1,1,.95],[0,3.4,-.04,h,1.1,.3,1.05],...x];
+  const ART={car:[[0,.75,0,'#e8452c',3.8,.8,1.7],[-.2,1.4,0,'#c93a24',2,.75,1.5],[-.2,1.42,.78,'#bfe8fa',1.7,.5,.06],[.85,1.42,0,'#bfe8fa',.06,.5,1.3],[1.93,.8,.5,'#fff2a8',.1,.3,.35],[-1.15,.4,.8,'#2a2438',.8,.8,.35],[1.15,.4,.8,'#2a2438',.8,.8,.35],[1.15,.4,-.8,'#2a2438',.8,.8,.35],[1.5,1.7,0,'#b9b4c4',.6],[1.8,2.2,.2,'#d5d1dc',.8],[1.5,2.9,-.1,'#e8e5ee',1]],
+   med:[[0,1.2,0,'#fff',3,2.2,1.4],[0,1.2,.72,'#e8452c',.55,1.5,.08],[0,1.2,.72,'#e8452c',1.5,.55,.08],[0,2.6,0,'#8b8494',1.2,.25,.4],[-1.9,.5,.6,'#ffc22e',.5,1,.5],[-1.9,1.1,.6,'#fff',.55,.25,.55]],
+   scam:man('#2a2438','#17131f',[[0,3.62,0,'#17131f',1.6,.12,1.5],[0,3.85,0,'#17131f',1,.5,.95],[0,2.92,.5,'#17131f',1.02,.3,.06],[-.22,2.92,.54,'#fff',.2,.14,.04],[.22,2.92,.54,'#fff',.2,.14,.04],[1.5,1.1,.6,'#8a6a3a',1.1,1.1,.9],[1.5,1.8,.6,'#8a6a3a',.5,.3,.5],[1.5,1.1,1.07,'#ffcf2e',.5,.5,.06]]),
+   agent:man('#2f5f9a','#5a3a2a',[[0,1.75,.4,'#fff',.4,1,.05],[0,1.65,.44,'#d8352a',.18,.8,.05],[-.2,2.85,.5,'#2a1c3d',.14,.18,.04],[.2,2.85,.5,'#2a1c3d',.14,.18,.04],[1.5,.7,.3,'#7a4a24',1.2,.9,.45],[1.5,1.25,.3,'#5a3418',.5,.18,.2]]),
+   gift:[[0,1,0,'#d8486a',2.4,2,2.4],[0,2.15,0,'#e8638a',2.7,.5,2.7],[0,1.2,0,'#ffd23e',.5,2.5,2.75],[0,1.2,0,'#ffd23e',2.75,2.5,.5],[-.5,2.75,0,'#ffd23e',.8,.5,.4],[.5,2.75,0,'#ffd23e',.8,.5,.4],[2,.3,.9,'#ffcf2e',.6],[-1.9,.3,1.1,'#ffcf2e',.6]],
+   phone:[[0,1.7,0,'#2a2438',1.9,3.4,.35],[0,1.75,.19,'#5fc8f2',1.65,2.9,.04],[-.4,2.6,.23,'#ffc22e',.5,.5,.05],[.4,2.6,.23,'#e8452c',.5,.5,.05],[-.4,1.9,.23,'#2f9a4e',.5,.5,.05],[.4,1.9,.23,'#fff',.5,.5,.05]],
+   feast:[[0,1.1,0,'#a8622e',4,.3,2],[-1.6,.5,0,'#7a4a24',.3,1,.3],[1.6,.5,0,'#7a4a24',.3,1,.3],[0,1.28,0,'#fff3d6',3.6,.08,1.7],[-1.2,1.5,.2,'#e0a050',1.1,.3,.9],[-1.2,1.68,.2,'#ffe08a',.7,.12,.5],[.2,1.6,.2,'#8a3050',.4,.65,.4],[.2,2.05,.2,'#5a1f36',.18,.4,.18],[1.2,1.45,.1,'#f4f4f4',1,.2,.8],[1.2,1.65,.1,'#c4483a',.7,.3,.5],[-.4,1.45,-.5,'#7ac04a',.6,.35,.5]],
+   lay:[[0,1.2,-.4,'#7a4a24',.25,2.4,.25],[0,2.2,-.2,'#fff3d6',3.2,1.5,.2],[0,2.2,-.07,'#d8352a',2.5,.3,.06],[-1.6,.35,.8,'#a8713f',1.6,.16,.16],[-.75,.4,.95,'#b9c6d4',.2,.9,.25],[1.4,.3,.8,'#ffc22e',.9,.5,.8]],
+   infl:[[-1.4,.5,0,'#e0a050',.9,1,1.2],[0,1,0,'#e8883c',.9,2,1.2],[1.4,1.7,0,'#e8452c',.9,3.4,1.2],[-1.4,1.25,0,'#ffcf2e',.6],[0,2.3,0,'#ffcf2e',.6],[1.4,3.7,0,'#ffcf2e',.6]],
+   crash:[[-1.8,3,0,'#5a6278',2,1,1.3],[-.6,3.4,0,'#6b7488',2.2,1.3,1.4],[.8,3.1,0,'#5a6278',1.8,.9,1.2],[-.4,2.2,.3,'#ffd23e',.5,.8,.3],[-.1,1.6,.3,'#ffd23e',.5,.7,.3],[-1.6,1.4,0,'#2f9a4e',.7,2,.7],[1.2,.8,0,'#d8352a',.7,1.2,.7],[2.1,.4,0,'#d8352a',.7,.6,.7]],
+   myhome:BU.me(2)};
+  const thumbs={};{const s2=new T3.Scene(),c2=new T3.PerspectiveCamera(26,1.5,.1,80),h2=new T3.HemisphereLight(0xffffff,0x9a8a70,.85),l2=new T3.DirectionalLight(0xfff0d8,.95);l2.position.set(-4,8,7);s2.add(h2,l2);re.setPixelRatio(1);re.setSize(300,200,false);
+    for(const[k,a]of[...K.map(k=>[k,BU[k](k==='cash'?4:5)]),...Object.entries(ART)]){const m=vox(a,.04);let lo=9,hi=0,w=0;for(const b of a){hi=max(hi,b[1]+(b[5]||b[4]||1)/2);w=max(w,abs(b[0])+(b[4]||1)/2)}s2.background=col(k==='crash'?'#9fb0c4':k==='scam'?'#c9b6e0':A[k]?'#cfeefa':'#ffe6b0');s2.add(m);const D=max(hi/2+.4,w/1.5+.5)/Math.tan(13*PI/180)*1.12;c2.position.set(D*.42,hi*.5+D*.36,D*.84);c2.lookAt(0,hi*.5,0);re.render(s2,c2);thumbs[k]=$('gl').toDataURL('image/jpeg',.86);s2.remove(m);m.dispose()}size()}
+  requestAnimationFrame(frame);
+  return{newOres(){ores.forEach(setOre)},thumbs,lapse(f){lcb=f;lp=0},spark(k){const p=new T3.Vector3(POS[k][0],pl[k].h*.8,POS[k][1]);burst(p,'#ffcf2e',8)},party(){for(let i=0;i<5;i++)burst(new T3.Vector3(rnd(-6,6),6,rnd(0,8)),['#ff5a4a','#ffd23e','#5fd0ff','#7be05f','#ff9ed0'][i],14)},sync,labels,setMood(v){mood=v;if(v<-.8)shk=.5},hit(o){const g=ORE[o.i];ms.x=clamp(o.g.position.x-.4,-2.4,1.6);ms.sw=1;burst(o.g.position,g[1],9);burst(o.g.position,'#8a8498',5);const p=pr(o.g.position.x,o.g.position.y,-4.2);setOre(o);return[g[2],p]},best(){return ores.slice().sort((a,b)=>b.i-a.i)[0]}}}
+const w3=(f,...a)=>W3&&W3[f](...a);
+/* ============ playing against friends ============
+   The room code fixes the market, ores, events, job and length, so everyone faces the same world.
+   Each phone publishes its own small state (kept by the relay), so friends can play at different hours. */
+const LIVE=!!window.__B||/\.github\.io$/.test(location.hostname);
+const BROKERS=window.__B||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const PCOL=['#e8452c','#2f7fe0','#2f9a4e','#8d5cf5'],SAY=['ყოჩაღ!','ფრთხილად!','გეწევი!','ეს რა ქენი?'];
+const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let PID=ls.g('kz_pid');if(!/^p[a-z0-9]{8}$/.test(PID||'')){PID='p'+rid(8);ls.s('kz_pid',PID)}
+let room='',myName=(ls.g('kz_name')||'').slice(0,12),nextRoom='',peers={},links=[],full=false,mk={j:'mas',l:'s'};
+const okRoom=c=>/^[dmp][sl][a-z0-9]{6}$/.test(c),roomJob=c=>({d:'drv',m:'mas',p:'prg'})[c[0]],roomUrl=c=>location.origin+location.pathname+'#'+c;
+const te=new TextEncoder(),td=new TextDecoder(),ms=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
+const pkt=(h,b)=>{let n=b.length;const l=[];do{let d=n%128;n=n>>7;if(n)d|=128;l.push(d)}while(n);return new Uint8Array([h,...l,...b])};
+class Link{
+  constructor(u){this.u=u;this.ok=false;this.w=1000;this.open()}
+  open(){if(this.dead)return;let s;try{s=new WebSocket(this.u,'mqtt')}catch(e){return}this.s=s;s.binaryType='arraybuffer';let buf=new Uint8Array(0);const kill=setTimeout(()=>{if(!this.ok)s.close()},12000);
+    s.onopen=()=>s.send(pkt(16,[...ms('MQTT'),4,2,0,40,...ms('kz'+rid(12))]));
+    s.onmessage=e=>{const a=new Uint8Array(e.data),m=new Uint8Array(buf.length+a.length);m.set(buf);m.set(a,buf.length);buf=m;for(;;){if(buf.length<2)return;let n=0,sh=0,p=1,b;do{if(p>=buf.length)return;b=buf[p++];n|=(b&127)<<sh;sh+=7}while(b&128);if(buf.length<p+n)return;this.got(buf[0],buf.subarray(p,p+n));buf=buf.slice(p+n)}};
+    s.onclose=()=>{clearTimeout(kill);clearInterval(this.pi);this.ok=false;netUI();if(!this.dead)setTimeout(()=>this.open(),this.w);this.w=min(this.w*1.7,15000)}}
+  got(h,b){const k=h>>4;
+    if(k===2){if(b[1])return this.s.close();this.raw(pkt(0x82,[0,1,...ms(TOPIC()+'+'),0]));this.pi=setInterval(()=>this.raw(pkt(0xC0,[])),20000)}
+    else if(k===9){this.ok=true;this.w=1000;netUI();if(S&&S.jn)push()}
+    else if(k===3){const l=b[0]<<8|b[1];let m;try{m=JSON.parse(td.decode(b.subarray(2+l+((h>>1&3)?2:0))))}catch(e){return}try{hear(m,!!(h&1))}catch(e){console.warn(e)}}}
+  raw(u){if(this.s&&this.s.readyState===1)this.s.send(u)}
+  end(){this.dead=1;try{this.s.close()}catch(e){}}}
+const TOPIC=()=>'kundzuli/v1/'+room+'/';
+const cast=(o,keep)=>{const p=pkt(keep?0x31:0x30,[...ms(TOPIC()+PID+(keep?'':'x')),...te.encode(JSON.stringify(o))]);for(const l of links)if(l.ok)l.raw(p)};
+const N0=(v,a=-1e9,b=1e10)=>Number.isFinite(v)?clamp(round(v),a,b):0;
+// points for how the money was handled, 60 in total; the other 40 come from wealth compared with the best player
+const track=()=>{const t=S.tr,tot=max(1,K.reduce((s,k)=>s+S.a[k],0));t[0]++;t[1]+=months()>=3;t[2]+=S.debt<1;t[3]+=S.a.stk/tot<.15;t[4]+=S.a.cash/tot<.25};
+const parts=()=>{const t=S.tr,n=max(1,t[0]);return[1,2,3,4].map(i=>round(t[i]/n*10)).concat(S.sold?0:S.held?10:5,round(S.doneq?S.okq/S.doneq*10:0))};
+const PN=['3 თვის მარაგი','ძვირი ვალის გარეშე','ერთ აქციაზე არ დაეყრდნო','ფული უქმად არ იდო','კრახს გაუძლო','კითხვებზე პასუხი'];
+const pack=()=>({p:PID,n:myName,t:Date.now(),jn:S.jn,y:S.y,ph:S.ph,st:S.started?1:0,h:S.h2.map(r=>r[0]),a:K.map(k=>round(S.a[k])),w:round(net()),s:parts(),nx:nextRoom});
+let pt=0;function push(){if(!room||!S||!S.jn||full)return;clearTimeout(pt);pt=setTimeout(()=>cast(pack(),1),350)}
+setInterval(()=>{if(room&&S&&S.jn&&!document.hidden)push()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)push()});
+function hear(m,old){if(!m||typeof m!=='object'||!/^p[a-z0-9]{8}$/.test(m.p)||m.p===PID)return;
+  if(m.say!==undefined){const q=peers[m.p];if(q&&SAY[m.say])toast(q.n+': '+SAY[m.say]);return}
+  const q=peers[m.p];if(q&&q.t>=N0(m.t,0,9e15)){if(!old)q.seen=Date.now();return}
+  const A7=Array.isArray(m.a)?m.a:[],H=Array.isArray(m.h)?m.h:[],P=Array.isArray(m.s)?m.s:[];
+  const o=peers[m.p]={p:m.p,n:String(m.n||'').slice(0,12)||'მოთამაშე',t:N0(m.t,0,9e15),jn:N0(m.jn,1,9e15),y:N0(m.y,1,20),ph:String(m.ph),st:!!m.st,h:H.slice(0,20).map(v=>N0(v)),a:K.map((k,i)=>N0(A7[i],0)),w:N0(m.w),s:PN.map((x,i)=>N0(P[i],0,10)),nx:okRoom(m.nx||'')?m.nx:'',seen:old?0:Date.now()};
+  if(!q&&!old&&S&&S.jn){toast(o.n+' შემოვიდა!');snd(500,900,.2);push()}
+  if(o.ph==='end'&&q&&q.ph!=='end')toast(o.n+'მა თამაში დაასრულა');
+  seats();netUI();if(ui==='lobby')lobby();else if(ui==='end')end();else if(ui==='rank'&&$('rk'))$('rk').outerHTML=rank()}
+const meP=()=>({...pack(),me:1,seen:Date.now()});
+const all=()=>(S&&S.jn?[meP()]:[]).concat(Object.values(peers)).sort((a,b)=>a.jn-b.jn||(a.p<b.p?-1:1)).slice(0,4).map((p,i)=>({...p,c:PCOL[i]}));
+function seats(){const o=Object.values(peers);if(!S||!S.jn){full=o.length>=4;if(full&&ui==='join')joinUI();return}
+  if(!S.started&&!full&&!all().some(p=>p.me)){full=true;ui='';modal(`<h2>ოთახი სავსეა</h2><p>აქ უკვე 4 მოთამაშეა.</p><button class="go" data-do="friends">ახალი ოთახი</button>`)}}
+let ui='';
+const online=()=>links.some(l=>l.ok);
+function netUI(){const b=$('vs');if(!room||!S||!S.jn){b.hidden=true;return}const l=all();b.hidden=false;b.innerHTML=l.map(p=>`<span style="--c:${p.c}" class="${p.me||Date.now()-p.seen<65000?'':'off'}"><b>${p.me?'შენ':esc(p.n)}</b> ${p.ph==='end'?'დაასრულა':'წ. '+p.y} · ${$$k(p.w)}</span>`).join('')+(online()?'':'<span class="off">კავშირი იკარგება…</span>')}
+const $$k=v=>(v<0?'−':'')+'$'+(abs(v)>=1e6?(abs(v)/1e6).toFixed(2)+'მ':abs(v)>=1000?round(abs(v)/1000)+'ათ':round(abs(v)));
+setInterval(netUI,15000);
+let tt=0;function toast(t){const e=$('ts');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+const mixBar=a=>{const s=max(1,a.reduce((x,y)=>x+y,0));return`<div class="mx">${K.map((k,i)=>a[i]>0?`<i style="width:${a[i]/s*100}%;background:${A[k].c}" title="${A[k].n}"></i>`:'').join('')}</div>`};
+function rank(){const y=S.y,l=all().map(p=>({...p,v:p.h[y-1]})).sort((a,b)=>(b.v??-1e12)-(a.v??-1e12));return`<div id="rk"><h3>წელი ${y}: ვინ ლიდერობს</h3>${l.length<2?'<p class="sm">მეგობარი ჯერ არ შემოსულა. ლინკი ლობიში გაუგზავნე, თამაში კი შეგიძლია გააგრძელო.</p>':''}${l.map((p,i)=>`<div class="pl2" style="--c:${p.c}"><u>${p.v===undefined?'…':i+1}</u><div><p><b>${p.me?'შენ':esc(p.n)}</b><b>${p.v===undefined?`<small>ჯერ წელი ${p.y}</small>`:$$(p.v)}</b></p>${mixBar(p.a)}</div></div>`).join('')}${l.length>1?`<p class="sm">ფერადი ზოლი აჩვენებს, სად აქვს ფული: ${K.filter(k=>l.some(p=>p.a[K.indexOf(k)]>0)).map(k=>`<span class="ky" style="--c:${A[k].c}">${A[k].n}</span>`).join(' ')}</p><div class="sy">${SAY.map((s,i)=>`<button data-say="${i}">${s}</button>`).join('')}</div>`:''}</div>`}
+function friends(){ui='';if(!LIVE)return modal('<h2>შეჯიბრი მეგობრებთან</h2><p>ეს რეჟიმი თამაშის საჯარო ლინკზე მუშაობს.</p><button class="go" data-do="home">უკან</button>');
+  modal(`<h2>ახალი შეჯიბრი</h2><p class="sm">2-4 მოთამაშე. ყველას ერთნაირი შემოსავალი, ბაზარი და შემთხვევები აქვს. განსხვავება მხოლოდ თქვენი გადაწყვეტილებებია.</p><label class="sm" for="nm">შენი სახელი</label><input id="nm" maxlength="12" autocomplete="off" value="${esc(myName)}"><p class="sm" style="margin:10px 0 4px">ყველას პროფესია</p><div class="seg">${Object.entries(JOBS).map(([k,j])=>`<button data-mj="${k}" class="${mk.j===k?'on':''}">${j.n}</button>`).join('')}</div><p class="sm" style="margin:4px 0">ხანგრძლივობა</p><div class="seg"><button data-ml="s" class="${mk.l==='s'?'on':''}">10 წელი</button><button data-ml="l" class="${mk.l==='l'?'on':''}">20 წელი</button></div><button class="go" data-do="make">ოთახის შექმნა</button><button class="ch" data-do="home">უკან</button>`)}
+const takeName=()=>{const v=($('nm')?$('nm').value:myName).trim().slice(0,12);if(!v){$('nm').focus();$('nm').placeholder='ჩაწერე სახელი';return false}myName=v;ls.s('kz_name',v);return true};
+const code=()=>mk.j[0]+mk.l+rid(6);
+function make(){if(!takeName())return;const c=code();history.replaceState(null,'','#'+c);enter(c);join()}
+function leave(){for(const l of links)l.end();links=[];peers={};room='';nextRoom='';full=false;setSeed(0);ui='';netUI()}
+function enter(c){leave();room=c;setSeed(c);links=BROKERS.map(u=>new Link(u));S=null;try{S=JSON.parse(ls.g(KEY))}catch(e){}
+  if(S&&S.jn){w3('sync');w3('labels');hud();netUI();S.started?play():lobby()}else{S=null;joinUI()}}
+function joinUI(){ui='join';$('sh').hidden=true;if(full)return modal(`<h2>ოთახი სავსეა</h2><p>აქ უკვე 4 მოთამაშეა.</p><button class="go" data-do="friends">ახალი ოთახი</button>`);
+  const v=$('nm')?$('nm').value:myName;modal(`${pic('idx','big')}<h2>გიწვევენ შეჯიბრში</h2><p>ვინ უკეთ დააბანდებს ფულს ${YEARS} წელში? ყველას პროფესიაა ${JOBS[roomJob(room)].n.toLowerCase()} და ყველას ერთნაირი ბაზარი ელოდება.</p><label class="sm" for="nm">შენი სახელი</label><input id="nm" maxlength="12" autocomplete="off" value="${esc(v)}"><button class="go" data-do="join">შესვლა</button><button class="ch" data-do="home">მარტო ვითამაშებ</button>`)}
+function join(){if(!takeName())return;S=fresh();plan();setJob(roomJob(room));S.mp=room;S.jn=Date.now();S.started=0;save();w3('sync');w3('labels');hud();lobby()}
+function lobby(){ui='lobby';$('sh').hidden=true;const l=all();modal(`<h2>შეჯიბრის ოთახი</h2><p class="sm">${JOBS[S.job].n}, ${YEARS} წელი. ${online()?'':'კავშირი მყარდება…'}</p>${l.map(p=>`<div class="pl2" style="--c:${p.c}"><u>${esc((p.n||'?')[0])}</u><div><p><b>${esc(p.n)}${p.me?' (შენ)':''}</b><small>${p.st?`უკვე თამაშობს, წელი ${p.y}`:'მზადაა'}</small></p></div></div>`).join('')}${l.length<4?`<p class="sm" style="margin-top:8px">კიდევ ${4-l.length} ადგილია. გაუგზავნე ეს ლინკი:</p><p class="url">${esc(roomUrl(room))}</p><button class="ch" data-do="share" style="text-align:center">ლინკის გაგზავნა</button>`:''}<button class="go" data-do="begin">დაწყება</button><p class="sm" style="margin-top:9px">ერთად დაწყება სახალისოა, მაგრამ აუცილებელი არ არის: თითოეული თავის დროზე თამაშობს და შედეგები თვითონ შედარდება.</p>`)}
+async function share(){const u=roomUrl(room),b=document.querySelector('[data-do=share]');try{if(navigator.share){await navigator.share({title:'ინვესტორის კუნძული',text:'ვინ უკეთ დააბანდებს? შემოდი:',url:u});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);if(b)b.textContent='ლინკი დაკოპირდა'}catch(e){if(b)b.textContent='დააკოპირე ლინკი ზემოდან'}}
+function begin(){S.started=1;ui='';save();rq=[];risk()}
+function finalRank(){const l=all(),best=max(1,...l.filter(p=>p.ph==='end').map(p=>p.w));return l.map(p=>{const m=round(clamp(p.w/best,0,1)*40);return{...p,m,tot:p.ph==='end'?m+p.s.reduce((a,b)=>a+b,0):-1}}).sort((a,b)=>b.tot-a.tot||b.w-a.w)}
+function finalUI(){const l=finalRank(),dn=l.filter(p=>p.tot>=0),wait=l.length-dn.length,inv=l.find(p=>!p.me&&p.nx),w=dn[0];
+  return`<h1>${l.length<2?'დაასრულე!':wait?'ველოდებით '+wait+'-ს':w.me?'შენ გაიმარჯვე!':esc(w.n)+' იმარჯვებს'}</h1><p class="sm">100 ქულა: 40 ქონებისთვის, 60 იმისთვის, რამდენად გონივრულად მართავდი ფულს.</p>${l.map((p,i)=>`<div class="fr" style="--c:${p.c}"><div class="pl2"><u>${p.tot<0?'…':i+1}</u><div><p><b>${p.me?'შენ':esc(p.n)}</b><b>${p.tot<0?`<small>ჯერ წელი ${p.y}</small>`:p.tot+' ქულა'}</b></p><p class="sm"><span>ქონება ${$$(p.w)}</span></p></div></div>${p.tot<0?'':`<div class="sc"><p><span>ქონება</span><u><i style="width:${p.m/40*100}%"></i></u><b>${p.m}/40</b></p>${PN.map((n,j)=>`<p><span>${n}</span><u><i style="width:${p.s[j]*10}%"></i></u><b>${p.s[j]}/10</b></p>`).join('')}</div>`}</div>`).join('')}<div class="sy">${SAY.map((s,i)=>`<button data-say="${i}">${s}</button>`).join('')}</div>${inv?`<button class="go" data-go="${inv.nx}">${esc(inv.n)} გიწვევს რევანშში</button>`:`<button class="go" data-do="rematch">რევანში ახალი ბაზრით</button>`}<button class="ch" data-do="report">ჩემი სრული ანგარიში და გეგმა</button>`}
+function rematch(){const c=room.slice(0,2)+rid(6);nextRoom=c;cast(pack(),1);setTimeout(()=>{history.replaceState(null,'','#'+c);enter(c);join()},500)}
+
+const TH=()=>W3?W3.thumbs:{};
+const pic=(k,c='th')=>TH()[k]?`<img class="${c}" alt="" src="${TH()[k]}">`:`<i class="${c}" style="background:${A[k]?A[k].c:'#8fb3c7'}"></i>`;
+const dots=n=>`<span class="rk" role="img" aria-label="რისკი ${n} 5-დან">${[1,2,3,4,5].map(i=>`<i style="background:${i<=n?['','#2f9a4e','#8ab63a','#f2b01e','#ee7a2e','#d8352a'][n]:'#e3d7c1'}"></i>`).join('')}</span>`;
+
+/* ============ screens ============ */
+const sheet=(h,f='')=>{$('sh').hidden=false;$('sb').innerHTML=h;$('sf').innerHTML=f;$('sb').scrollTop=0};
+const modal=h=>{$('mc').innerHTML=h;$('md').hidden=false;$('mc').scrollTop=0},shut=()=>$('md').hidden=true;
+const refresh=()=>{w3('sync');w3('labels');hud();save()};
+const energy=()=>max(3,(S.laid?4:8)+(S.joy<30?-2:S.joy>=80?1:0));
+function mine(){ui='';S.ph='mine';S.en=S.en0=energy();S.mined=0;S.vy=seeded('vary',()=>1+rnd(-1,1)*JOBS[S.job].v);if(room){src2=mul(hs(room+'ore'+S.y));w3('newOres')}w3('setMood',0);w3('labels');mineUI();hud();save()}
+function mineUI(){sheet(`<div class="top"><span>${S.laid?'სამსახური დაკარგე: წელს ნახევარი ენერგია გაქვს':S.joy<30?'გადაიწვი: 2-ით ნაკლები ენერგია გაქვს':'დააჭირე მადანს და იშოვე ფული'}</span><b>${$$(S.mined)}</b></div><div class="pips">${Array.from({length:S.en0},(_,i)=>`<i class="${i<S.en?'f':''}"></i>`).join('')}</div>
+  <p class="sm">როგორ იცხოვრებ წელს?</p><div class="seg" style="margin:4px 0 6px">${LIFE.map((l,i)=>`<button data-life="${i}" class="${S.life===i?'on':''}">${l[0]}</button>`).join('')}</div><p class="sm">წლის ხარჯი: <b>${$$(costs())}</b>${S.life===0?'. განწყობა დაიკლებს.':S.life===2?'. განწყობა მოიმატებს.':''}</p>`,`<button class="al" data-do="auto">სწრაფად ამოღება</button>`)}
+function dig(o){if(S.ph!=='mine'||S.en<=0)return;const[v,p]=w3('hit',o),g=r100(v*1.08*S.infl*(1+S.skill*.08)*JOBS[S.job].m*S.vy);S.en--;S.mined+=g;snd(220+v/20,500+v/12,.13);
+  const f=document.createElement('div');f.className='fly';f.textContent='+'+$$(g);f.style.left=clamp(p[0],50,innerWidth-50)+'px';f.style.top=p[1]+'px';document.body.append(f);requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform='translate(-50%,-150px)';f.style.opacity=0}));setTimeout(()=>f.remove(),950);
+  mineUI();if(!S.en){$('sf').innerHTML='';setTimeout(payday,750)}}
+function auto(){$('sf').innerHTML='';const t=()=>{if(S.ph!=='mine'||S.en<=0)return;if(W3)dig(W3.best());else{S.mined+=r100(6950*S.infl*(1+S.skill*.08)*JOBS[S.job].m*S.vy);if(!--S.en)payday()}if(S.en>0)setTimeout(t,170)};t()}
+function pay(n){const r=[];for(const k of['cash','save']){const q=min(S.a[k],n);if(q>0){S.a[k]-=q;n-=q;r.push(`${A[k].n}: ${$$(q)}`)}}if(n>.5){S.debt+=n;S.maxDebt=max(S.maxDebt,S.debt);r.push(`საკრედიტო ბარათი: ${$$(n)} (22% წელიწადში)`)}return r.join(', ')}
+function payday(){if(S.ph!=='mine')return;S.ph='invest';const g=S.mined,tax=r100(g*.15),pen=S.match?r100(g*.06):0,lp=loanPay(),lv=living(),kp=keep(),ic=insc();
+  for(const l of S.loans){const i=l.b*l.r,p=min(l.p,l.b+i);l.b+=i-p}S.loans=S.loans.filter(l=>l.b>1);
+  const left=g-tax-pen-lp-lv-kp-ic;S.a.ret+=pen*1.5;S.contrib=left+pen;S.laid=0;joy(LIFE[S.life][2]+(S.life===1?(60-S.joy)*.25:0));
+  S.slip=[['გამოიმუშავე',g],['გადასახადი (~15%)',-tax],['ცხოვრება'+(S.hs?'':' და ქირა'),-lv],kp&&['სახლის მოვლა და გადასახადი',-kp],lp&&['სესხები',-lp],ic&&['დაზღვევა',-ic],pen&&['საპენსიო (კომპანიამ დაუმატა '+$$(pen*.5)+')',-pen]].filter(Boolean);S.left=left;
+  if(left>=0)S.a.cash+=left;else pay(-left);S.tab=0;if(S.auto)spread();snd(500,900,.25);w3('sync');invest();refresh()}
+
+/* ---- investing ---- */
+const up=()=>r100(5000*S.infl);
+function gauges(){const m=months(),b=badYear(),t=K.reduce((s,k)=>s+S.a[k],0);return`<div class="gs"><div><span>საგანგებო ფონდი</span><b class="${m<1?'down':m<3?'mid':'up'}">${m>99?'99+':m.toFixed(1)} თვე</b><u><i style="width:${min(100,m/6*100)}%;background:var(--${m<1?'down':m<3?'warn':'up'})"></i></u></div><div><span>კრახის წელს დაახლოებით</span><b class="${b<0?'down':''}">${$$(b)}${t>0&&b<0?` (${round(-b/t*100)}%)`:''}</b><u><i style="width:${t>0?min(100,max(0,-b/t)*180):0}%;background:var(--down)"></i></u></div></div>`}
+function invest(){const sc=$('sb').scrollTop,st=S.step,T=['ჩადება','გეგმა','ვალი და უნარი'];
+  let h=`<div class="top"><span>თავისუფალი ფული სკივრში</span><b>${$$(S.a.cash)}</b></div>${gauges()}<div class="tabs">${T.map((t,i)=>`<button data-tab="${i}" class="${S.tab===i?'on':''}">${t}${i===2&&S.debt>0?' !':''}</button>`).join('')}</div>`;
+  const seg=`<div class="seg">${[1000,5000,0].map(v=>`<button data-st="${v}" class="${st===v?'on':''}">${v?$$(v):'ყველა'}</button>`).join('')}</div>`;
+  if(S.tab===0)h+=seg+OPEN.map(k=>`<div class="row"><button class="nm" data-i="${k}">${pic(k)}<span><b>${A[k].n}</b> ${dots(A[k].r)}<small>${A[k].s}</small><strong>${$$(S.a[k])}</strong></span></button><button class="pm" data-m="${k}" aria-label="${A[k].n}: გამოტანა" ${S.a[k]<=0?'disabled':''}>−</button><button class="pm pl" data-p="${k}" aria-label="${A[k].n}: ჩადება" ${S.a.cash<=0?'disabled':''}>+</button></div>`).join('')+(S.slip?`<h3>შენი წელი ციფრებში</h3>${S.slip.map(r=>`<p class="ln"><span>${r[0]}</span><b class="${r[1]<0?'down':''}">${$$(r[1])}</b></p>`).join('')}<p class="ln tot"><span>დარჩა</span><b class="${S.left<0?'down':'up'}">${$$(S.left)}</b></p>`:'');
+  else if(S.tab===1){const sum=OPEN.reduce((s,k)=>s+S.plan[k],0);h+=`<p class="sm">გადაწყვიტე ერთხელ, მშვიდად. მერე ფული ყოველ წელს თვითონ განაწილდება: ჯერ 3 თვის ხარჯი ბანკში, დანარჩენი შენი პროცენტებით.</p><div class="seg" style="margin-top:8px">${[['მშვიდი','c'],['შუალედური','b'],['გაბედული','a']].map(([n,k])=>`<button data-pre="${k}">${n}</button>`).join('')}</div><p class="sm">ეს მაგალითებია, არა რჩევა. პროცენტები შენით შეცვალე.</p>`+OPEN.map(k=>`<div class="row"><button class="nm" data-i="${k}">${pic(k)}<span><b>${A[k].n}</b> ${dots(A[k].r)}<strong>${S.plan[k]}%</strong></span></button><button class="pm" data-pl="${k},-10" aria-label="${A[k].n}: ნაკლები" ${S.plan[k]<=0?'disabled':''}>−</button><button class="pm pl" data-pl="${k},10" aria-label="${A[k].n}: მეტი" ${sum>=100?'disabled':''}>+</button></div>`).join('')+`<p class="ln tot"><span>სულ</span><b class="${sum===100?'up':'down'}">${sum}%</b></p><div class="two"><button class="al" data-do="tauto" ${sum!==100?'disabled':''}>ავტომატური: ${S.auto?'ჩართულია':'გამორთულია'}</button><button class="al" data-do="rebal" ${sum!==100?'disabled':''}>ახლავე გაასწორე</button></div><p class="sm" style="margin-top:6px">„გაასწორე“ (rebalancing) ყველა ჩადებულ ფულს შენს პროცენტებზე აბრუნებს.</p>`}
+  else{h+=(owed()>0?seg:'<p class="sm">ვალი არ გაქვს.</p>')+(S.debt>0?`<div class="row x"><div><b class="down">საკრედიტო ბარათი: ${$$(S.debt)}</b><small>22% ემატება ყოველწლიურად</small></div><button data-do="debt" ${S.a.cash<=0?'disabled':''}>დაფარვა</button></div>`:'')+S.loans.map((l,i)=>`<div class="row x"><div><b>${l.n}: ${$$(l.b)}</b><small>${(l.r*100).toFixed(1)}%, წელიწადში იხდი ${$$(min(l.p,l.b*(1+l.r)))}</small></div><button data-ln="${i}" ${S.a.cash<=0?'disabled':''}>ადრე გადახდა</button></div>`).join('')+
+   `<div class="row x">${''}<div><b>უკეთესი წერაქვი (${S.skill}/5)</b><small>სწავლა: შემოსავალი +8% სამუდამოდ</small></div><button data-do="skill" ${S.skill>4||S.a.cash<up()?'disabled':''}>${S.skill>4?'სრულია':$$(up())}</button></div><div class="row x"><div><b>ჯანმრთელობის დაზღვევა</b><small>${$$(1300*S.infl)} წელიწადში, ექიმის დიდი ანგარიშის 80%-ს ფარავს</small></div><button data-do="tins">${S.ins?'გამორთვა':'ჩართვა'}</button></div>`+(S.y>=2?`<div class="row x"><div><b>საპენსიო ანგარიში</b><small>ხელფასის 6% + კომპანიისგან კიდევ 3%</small></div><button data-do="tmatch">${S.match?'გამორთვა':'ჩართვა'}</button></div>`:'')}
+  sheet(h,`<button class="go" data-do="year">წელი გავიდეს</button>`);$('sb').scrollTop=sc}
+function move(k,d){const s=S.step||1e12,f=d>0?'cash':k,t=d>0?k:'cash',q=min(s,S.a[f]);if(q<=0)return;S.a[f]-=q;S.a[t]+=q;if(S.a[f]<1)S.a[f]=0;if(k==='stk'&&d>0)S.bust=0;snd(d>0?380:300,d>0?620:220,.1);if(d>0)w3('spark',k);invest();refresh()}
+const reserve=()=>costs()/4;
+function spread(){let c=S.a.cash;const n=min(c,max(0,reserve()-S.a.save));S.a.save+=n;c-=n;for(const k of OPEN)S.a[k]+=c*S.plan[k]/100;S.a.cash=0;if(S.plan.stk&&c>0)S.bust=0}
+function rebal(){const t=OPEN.reduce((s,k)=>s+S.a[k],0)+S.a.cash,e=min(t,reserve());for(const k of OPEN)S.a[k]=(t-e)*S.plan[k]/100;S.a.save+=e;S.a.cash=0}
+function info(k){const a=A[k];modal(`${pic(k,'big')}<h2>${a.n}</h2><p>${a.s} · რისკი ${dots(a.r)}</p><p>${a.t}</p><p><b>რისთვის იყენებენ:</b> ${a.w}</p><p>აქ გაქვს: <b>${$$(S.a[k])}</b></p><button class="go" data-do="shut">გასაგებია</button>`)}
+
+/* ---- life events ---- */
+const bill=(c,k2='')=>{const liq=S.a.cash+S.a.save;S.contrib-=c;const h=pay(c);return`<p>გადაიხადე. ${h}.</p>`+(liq<c?learn('debt'):'')+learn('emer')+k2};
+const HP=['cash','save','bond','home','idx'],price=()=>round(260000*S.infl/1000)*1000;
+const EV={
+ match:{art:'ret',t:'კომპანია გიმატებს ფულს',p:()=>'დამსაქმებელი გთავაზობს: თუ ხელფასის 6%-ს საპენსიო შუქურაში ჩადებ, კომპანია კიდევ 3%-ს დაამატებს. ამ ფულს თამაშის ბოლომდე ვერ გამოიტან.',c:[['ჩავრთავ',()=>{S.match=1;return'<p>მომავალი ხელფასიდან შუქურა ავტომატურად შეივსება.</p>'+learn('match')}],['ჯერ არა, ახლა მეტი ფული მჭირდება',()=>'<p>მოგვიანებით „ვალი და უნარი“ გვერდიდან ჩართავ.</p>'+learn('match')]]},
+ car:{art:'car',t:'მანქანა გაფუჭდა',p:()=>`შეკეთება ${$$(3200*S.infl)} ღირს და ახლავე უნდა გადაიხადო.`,ok:()=>bill(3200*S.infl)},
+ car2:{art:'car',t:'მანქანის დროა',p:()=>'ძველი მანქანა ბოლო დღეებს ითვლის. რას აკეთებ?',c:[[()=>`ახალი სესხით: ${$$(32000*S.infl)}, 9%, 5 წელი`,()=>{const b=32000*S.infl;S.loans.push({n:'მანქანის სესხი',b,r:.09,p:b*.2571});joy(12);return`<p>ახალი მანქანა ლამაზია. 5 წელი წელიწადში ${$$(b*.2571)}-ს გადაიხდი, სულ ${$$(b*.2571*5)}-ს. მისი ფასი კი ყოველწლიურად დაიკლებს.</p>`+learn('budg')}],[()=>`მეორადი ნაღდით: ${$$(9000*S.infl)}`,()=>{joy(3);const h=9000*S.infl,q=pay(h);S.contrib-=h;return`<p>${q}. სესხი არ გაქვს.</p>`+learn('budg')}],[()=>`ძველის შეკეთება: ${$$(2500*S.infl)}`,()=>{joy(-5);const h=2500*S.infl,q=pay(h);S.contrib-=h;S.old=1;return`<p>${q}. იაფია, მაგრამ შეიძლება ისევ გაფუჭდეს.</p>`+learn('budg')}]]},
+ med:{art:'med',t:'ექიმის ანგარიში',p:()=>`მოულოდნელი მკურნალობა ${$$(14000*S.infl)} ღირს.${S.ins?` დაზღვევა 80%-ს ფარავს, შენ ${$$(2800*S.infl)}-ს იხდი.`:' დაზღვევა არ გაქვს.'}`,ok(){joy(-6);const h=bill((S.ins?2800:14000)*S.infl);return h+learn('insur')}},
+ scam:{art:'scam',t:'„გარანტირებული 40%“',p:()=>'უცნობი გწერს: „მხოლოდ დღეს! ჩადე ფული და თვეში გარანტირებულ 40%-ს მიიღებ. ბევრმა უკვე იშოვა.“',c:[['ჩავდებ სკივრის და ბანკის ნახევარს',()=>{let q=0;for(const k of['cash','save']){const h=S.a[k]/2;S.a[k]-=h;q+=h}S.contrib-=q;joy(-10);return`<p class="down"><b>უცნობი გაქრა ${$$(q)}-თან ერთად.</b></p>`+learn('scam')}],['უარს ვამბობ',()=>`<p class="up"><b>თაღლითობა იყო. ფული შეინარჩუნე.</b></p>`+learn('scam')]]},
+ tip:{art:'stk',t:'მეგობრის რჩევა',p:()=>'„რაკეტის კომპანია ზუსტად გაფრინდება, ყველა ყიდულობს! დიდი ხე გაყიდე და რაკეტაში ჩადე.“',if:()=>S.a.idx>3000,c:[['ხის ნახევარს რაკეტაში გადავიტან',()=>{const q=S.a.idx/2;S.a.idx-=q;S.a.stk+=q;S.bust=0;return`<p>${$$(q)} ახლა ერთ კომპანიაშია. ვნახოთ, რას მოიტანს წელი.</p>`+learn('stock')}],['ჩემს გეგმას მივყვები',()=>`<p>მეგობარი შეიძლება მართალიც აღმოჩნდეს, მაგრამ „ზუსტად“ არავინ იცის.</p>`+learn('stock')]]},
+ fee:{art:'agent',t:'მრჩეველი გთავაზობს დახმარებას',p:()=>'„შენს დიდ ხეს მე მივხედავ, წელიწადში სულ რაღაც 2%.“ ხე იგივე დარჩება.',if:()=>S.a.idx>5000,c:[['დავთანხმდე',()=>{S.fee=1;S.feeY=S.y;S.feeS=0;return'<p>დიდი ხიდან ყოველწლიურად 2% წავა. დააკვირდი, რამდენი დაგროვდება.</p>'}],['თვითონ მივხედავ',()=>'<p>საკომისიო არ დაგემატა. ნამდვილ ფონდებსაც აქვთ საკომისიო, ზოგს 0.1%-ზე ნაკლები, ზოგს 1%-ზე მეტი.</p>'+learn('fee')]]},
+ feeEnd:{art:'agent',t:'რამდენი წაიღო მრჩეველმა?',p:()=>`3 წელში საკომისიოში ${$$(S.feeS)} გადაიხადე, ხე კი ისევ იგივეა.`,c:[['გავაუქმებ',()=>{S.fee=0;return'<p>საკომისიო გაუქმდა.</p>'+learn('fee')}],['დავტოვებ',()=>{S.feeY=99;return'<p>2% ისევ წავა ყოველწლიურად.</p>'+learn('fee')}]]},
+ bonus:{art:'gift',t:'კარგი ამბავი: ბონუსი',p:()=>`მაღაროში იღბლიანი წელი იყო: ${$$(6000*S.infl)}. რას უზამ?`,c:[['მთლიანად ჩავდებ სკივრში',()=>{const q=6000*S.infl;S.contrib+=q;S.a.cash+=q;return learn('budg')||`<p>სკივრს ${$$(q)} დაემატა.</p>`}],['ნახევარს ვხარჯავ, ნახევარს ვინახავ',()=>{const q=3000*S.infl;S.contrib+=q;S.a.cash+=q;joy(8);return learn('budg')||'<p>ცოტა სიხარულიც და ცოტა დანაზოგიც.</p>'}],['დავხარჯავ, დავიმსახურე',()=>{joy(15);return learn('budg')||'<p>კარგი წელი იყო. დანაზოგი არ შეცვლილა.</p>'}]]},
+ phone:{art:'phone',t:'ახალი ტელეფონი',p:()=>`ყველას უკვე აქვს. ფასი ${$$(1400*S.infl)}, თუ განვადებით იყიდი, ბარათს 22% ემატება.`,c:[['ბარათით ვყიდულობ',()=>{const q=1400*S.infl;S.debt+=q;S.maxDebt=max(S.maxDebt,S.debt);joy(6);return`<p>ბარათზე ${$$(q)} დაგემატა.</p>`+learn('debt')}],['ნაღდით ვყიდულობ',()=>{const q=1400*S.infl;S.contrib-=q;joy(6);return`<p>${pay(q)}.</p>`+learn('debt')}],['ძველიც მუშაობს',()=>{joy(-2);return'<p>ფული დარჩა.</p>'+learn('debt')}]]},
+ feast:{art:'feast',t:'ოჯახის დღესასწაული',p:()=>'დიდი თარიღი ახლოვდება და ყველა შენ გიყურებს.',c:[[()=>`დიდი სუფრა: ${$$(7000*S.infl)}`,()=>{const q=7000*S.infl;S.contrib-=q;joy(16);return`<p>დაუვიწყარი საღამო იყო. ${pay(q)}.</p>`+learn('budg')}],[()=>`პატარა სუფრა: ${$$(1800*S.infl)}`,()=>{const q=1800*S.infl;S.contrib-=q;joy(9);return`<p>თბილი საღამო იყო. ${pay(q)}.</p>`+learn('budg')}],['წელს ვერ გავაკეთებთ',()=>{joy(-9);return'<p>ფული დაზოგე, მაგრამ დაგენანა.</p>'+learn('budg')}]]},
+ house:{art:'myhome',t:'სახლი იყიდება',p:()=>`ფასი ${$$(price())}. პირველადი შენატანი და ხარჯები: ${$$(price()*.23)}. იპოთეკა 6.5%, 30 წელი: წელიწადში ${$$(price()*.8*.0766)}. დამატებით მოვლა და გადასახადი: ${$$(price()*.02)}. ახლა ქირაში ${$$(RENT*S.infl)}-ს იხდი.`,if:()=>!S.hs&&HP.reduce((s,k)=>s+S.a[k],0)>=price()*.3,c:[['ვყიდულობ',()=>{const p=price();let n=p*.23;for(const k of HP){const q=min(S.a[k],n);S.a[k]-=q;n-=q}S.contrib-=p*.03;S.hs={v:p,y:S.y};S.loans.push({n:'იპოთეკა',b:p*.8,r:.065,p:p*.8*.0766,m:1});joy(14);return'<p>გასაღები შენია. ფული ჯერ სკივრიდან და ბანკიდან წავიდა, მერე ინვესტიციებიდან. ქირა აღარ გაქვს, იპოთეკა კი წლების განმავლობაში თითქმის არ შეიცვლება.</p>'+learn('house')}],['ქირაში ვრჩები და სხვაობას ვაბანდებ',()=>{S.noh=S.y;return'<p>ფული თავისუფალი დარჩა. იმუშავებს ეს გეგმა, თუ სხვაობას მართლა ჩადებ.</p>'+learn('house')}]]},
+ lay:{art:'lay',t:'სამსახურს კარგავ',p:()=>'მაღარო ნახევარი წლით იკეტება. მომავალ წელს მხოლოდ ნახევარი ენერგია გექნება, ხარჯები კი დარჩება. მოემზადე.',ok(){S.laid=1;joy(-8);return learn('emer')}},
+ infl:{art:'infl',t:'ფასები გაგიჟდა',p:()=>'წელს ყველაფერი მკვეთრად ძვირდება: პური, ქირა, საწვავი.',ok(){S.spike=1;return learn('infl')}},
+ crash:{art:'crash',t:'ბაზარი ჩამოინგრა!',p:()=>`დიდი ხე რამდენიმე თვეში ${round(-S.mk*100)}%-ით დაეცა. ახალი ამბები საშინელია, ყველა ყიდის. შენი ხე ახლა ${$$(S.a.idx)} ღირს.`,c:[['ყველაფერს ვყიდი, მეშინია',()=>{const q=S.a.idx+S.a.stk;S.a.cash+=q;S.a.idx=S.a.stk=0;S.sold=S.y;S.auto=0;return`<p>${$$(q)} სკივრშია. აღარ დაეცემა, მაგრამ თუ ბაზარი აღდგა, ზრდაც გამოგრჩება. ავტომატური გეგმა გამოირთო.</p>`+learn('crash')}],['არაფერს ვეხები',()=>{S.held=1;return'<p>ზარალი ჯერ მხოლოდ ქაღალდზეა. ახლა დრო გვიჩვენებს.</p>'+learn('crash')}],['ნახევარ სკივრს ხეში ვდებ',()=>{const q=S.a.cash/2;S.a.cash-=q;S.a.idx+=q;S.held=1;return`<p>დაბალ ფასად ${$$(q)} დაამატე. შეიძლება კიდევ დაეცეს.</p>`+learn('crash')}]]}};
+function plan(){const pool=['med','tip','feast','bonus','lay','infl','car','phone','bonus','med','feast'].sort(()=>random()-.5),e={2:'match',3:'scam',4:'car2'};e[S.crashY]='crash';e[S.crashY===5?6:5]='fee';let i=0;for(let y=6;y<=YEARS;y++)if(!e[y]&&i<pool.length&&random()<.8)e[y]=pool[i++];S.evs=e}
+function market(){const cr=S.evs[S.y]==='crash',r=random();let m;if(cr)m=rnd(-.38,-.3);else if(S.after)m=rnd(.12,.3);else m=r<.31?rnd(.21,.33):r<.66?rnd(.08,.2):r<.84?rnd(-.03,.07):rnd(-.2,-.06);S.after=cr?2:max(0,S.after-1);S.mk=m;S.spike=0;S.cr=cr}
+function year(){S.ph='event';seeded('mkt',market);$('sh').hidden=true;if(W3&&!calm)W3.lapse(happen);else happen()}
+function happen(){let e=S.evs[S.y];if(S.fee&&S.y-S.feeY>=3&&e!=='crash')e='feeEnd';if(e&&EV[e].if&&!EV[e].if())e=null;if(!e&&S.y>4&&(!S.noh||S.y-S.noh>4)&&EV.house.if())e='house';if(!e&&S.old&&seeded('old',()=>random())<.3)e='car';
+  if(e==='crash'){w3('setMood',-1);snd(200,40,.9,'sawtooth',.12);S.pre={idx:S.a.idx,stk:S.a.stk};const s=clamp(S.mk*1.25+gauss()*.12,-.8,-.1);S.a.idx*=1+S.mk;S.a.stk*=1+s;S.sr=s;joy(-6);w3('sync');w3('labels');hud()}
+  if(!e)return result();S.ev=e;const v=EV[e];snd(520,780,.18);modal(`${pic(v.art,'big')}<h2>${v.t}</h2><p>${v.p()}</p>`+(v.c?v.c.map((c,i)=>`<button class="ch" data-c="${i}">${typeof c[0]==='function'?c[0]():c[0]}</button>`).join(''):`<button class="go" data-c="-1">გასაგებია</button>`))}
+function choose(i){const v=EV[S.ev],h=i<0?v.ok():v.c[i][1]();w3('sync');w3('labels');hud();if(!h)return result();modal(`<h2>${v.t}</h2>${h}<button class="go" data-do="res">ვნახოთ წლის შედეგი</button>`)}
+function result(){if(S.ph==='event')seeded('res',result0)}
+function result0(){shut();S.ph='result';const m=S.mk,sp=S.spike,cr=S.cr,inf=sp?rnd(.07,.095):clamp(.028+gauss()*.007,.012,.045),rb=cr?rnd(-.04,.2):0;
+  const r={cash:0,save:sp?.045:clamp(.033+gauss()*.006,.015,.05),bond:sp?rnd(-.14,-.06):cr?rnd(.02,.09):clamp(.047+gauss()*.05,-.08,.16),idx:cr?(1+m)*(1+rb)-1:m,home:cr?rnd(-.22,-.1):clamp(m*.42+.028+gauss()*.05,-.15,.3)};r.ret=r.idx;
+  r.stk=cr?(1+S.sr)*(1+rb)-1:clamp(m*1.15-.01+gauss()*.36,-.8,1.7);let bust=0;const br=random();if(!cr&&S.y>2&&S.a.stk>0&&br<.07){r.stk=-1;bust=1}
+  const ch={};let gain=0;
+  for(const k of K){let g;const o=cr&&(k==='idx'||k==='stk')?S.pre[k]:S.a[k];if(cr&&(k==='idx'||k==='stk')){g=o*(k==='idx'?m:S.sr)+S.a[k]*rb;S.a[k]*=1+rb}else{g=S.a[k]*r[k];S.a[k]+=g}ch[k]={r:r[k],o,g};gain+=g}
+  let hr=0;if(S.hs){hr=cr?rnd(-.12,-.03):clamp(.036+gauss()*.035,-.07,.12);gain+=S.hs.v*hr;S.hs.v*=1+hr}
+  let fee='';if(S.fee){const f=S.a.idx*.02;S.a.idx-=f;S.feeS+=f;gain-=f;fee=`<p class="down sm">მრჩევლის საკომისიო: ${$$(-f)}</p>`}
+  const di=S.debt*.22;S.debt+=di;S.maxDebt=max(S.maxDebt,S.debt);S.infl*=1+inf;
+  S.alt.idx=(S.alt.idx+S.contrib)*(1+r.idx);S.alt.save=(S.alt.save+S.contrib)*(1+r.save);S.alt.cash+=S.contrib;S.put+=S.contrib;S.bust=bust;track();S.h2.push([round(net()),round(S.alt.idx),round(S.alt.save)]);
+  w3('setMood',cr?-1:m<-.05?-.7:m>.2?1:0);w3('sync');w3('labels',ch);hud();gain>=0?chord(440,554,659):snd(300,120,.4);
+  let le='';const has=k=>S.les.includes(k);if(bust)le=learn('div')||learn('stock');else if(S.a.cash>8000*S.infl&&!has('infl'))le=learn('infl');else if(S.skill&&!has('skill'))le=learn('skill');else if(S.debt>0&&!has('debt'))le=learn('debt');else if(S.y===1)le=learn('budg');else if(S.y>=5&&gain>4000&&!has('comp'))le=learn('comp');else if(S.y>=6&&!has('bond'))le=learn('bond');else if(S.y>=8&&!has('div'))le=learn('div');else if(S.y>=10&&!has('free'))le=learn('free');else if(S.y>=12&&!has('infl'))le=learn('infl');else if(S.y>=13&&!has('insur'))le=learn('insur');else if(S.y>=14&&!has('skill'))le=learn('skill');else if(S.y>=15&&!has('house'))le=learn('house');
+  const hd=cr?'კრახის წელი':sp?'მაღალი ინფლაციის წელი':m>.2?'ბაზარი აყვავდა':m>.07?'კარგი წელი':m>-.03?'უძრავი წელი':'ცუდი წელი',own=K.filter(k=>k!=='cash'&&(ch[k].o>0||k==='idx'));
+  const win=!S.won&&freedom()>=1;if(win){S.won=S.y;w3('party');chord(523,659,784,1047)}
+  const bar=(n,v,g,a)=>{const w=min(50,abs(v)*100);return`<div class="br"><span>${n}</span><div><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:var(--${v>=0?'up':'down'})"></i></div><span class="${v>=0?'up':'down'}">${pc(v)}${a?`<small>${g>=0?'+':''}${$$(g)}</small>`:''}</span></div>`};
+  sheet(`<div class="top"><b>${hd}</b><span class="${gain>=0?'up':'down'}" style="font-weight:900;font-size:20px">${gain>=0?'+':''}${$$(gain)}</span></div><p class="sm" style="margin-bottom:6px">ფასები ${pc(inf)}. ${di?`ბარათის ვალს დაემატა ${$$(di)}. `:''}${cr?`დაცემის შემდეგ, წლის ბოლომდე, ხე ${pc(rb)}-ით შეიცვალა. `:''}${bust?'<b class="down">რაკეტის კომპანია გაკოტრდა.</b>':''}</p>${fee}`+
+   (win?'<div class="les"><b>ფინანსური თავისუფლება!</b>შენი ინვესტიციების 4% უკვე წლის ხარჯს ფარავს.</div>':'')+own.map(k=>bar(A[k].n,ch[k].r,ch[k].g,ch[k].o>0)).join('')+(S.hs?bar('შენი სახლი',hr,S.hs.v*hr/(1+hr),1):'')+(ch.idx.o>0?'':'<p class="sm">დიდ ხეში ფული არ გქონდა, შესადარებლად გაჩვენებთ.</p>')+le+(room?rank():'')+(S.h2.length>1?`<h3>შენი გზა</h3>${chart()}`:''),`<button class="go" data-do="next">${S.q.length?'კითხვა და შემდეგი წელი':S.y>=YEARS?'საბოლოო შედეგი':'შემდეგი წელი'}</button>`);ui=room?'rank':'';save()}
+function chart(){const h=S.h2,W=330,H=118,mx=max(1,...h.flat()),mn=min(0,...h.flat()),X=i=>4+i/(max(1,h.length-1))*(W-8),Y=v=>H-6-(v-mn)/(mx-mn)*(H-24),C=['#e8452c','#2f9a4e','#3f7fd6'];return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="ქონების ზრდა წლების მიხედვით"><line x1="4" x2="${W-4}" y1="${Y(0)}" y2="${Y(0)}" stroke="#cdbfa6"/>${[2,1,0].map(j=>`<polyline fill="none" stroke="${C[j]}" stroke-width="${j?2.2:4}" stroke-linejoin="round" ${j?'stroke-dasharray="5 4"':''} points="${h.map((r,i)=>X(i)+','+Y(r[j])).join(' ')}"/>`).join('')}<circle cx="${X(h.length-1)}" cy="${Y(h[h.length-1][0])}" r="5.5" fill="${C[0]}"/></svg><p class="lg"><span style="--c:${C[0]}">შენ</span><span style="--c:${C[1]}">სულ დიდ ხეში</span><span style="--c:${C[2]}">სულ ბანკში</span></p>`}
+function next(){if(S.q.length)return quiz();if(S.y>=YEARS){S.ph='end';save();return end()}S.y++;mine()}
+function quiz(){const k=S.q[0],q=L[k];modal(`<p class="sm">გაკვეთილი: ${q[0]}</p><h2>${q[3]}</h2>${q[4].map((a,i)=>`<button class="ch" data-q="${i}">${a}</button>`).join('')}<p class="sm" style="margin-top:10px">სწორი პასუხი სკივრს ${$$(500*S.infl)}-ს უმატებს.</p>`)}
+function answer(i){const k=S.q.shift(),q=L[k],ok=i===q[5];S.doneq++;if(ok){S.okq++;S.a.cash+=500*S.infl;chord(523,659,784)}else snd(260,150,.3);refresh();modal(`<h2 class="${ok?'up':'down'}">${ok?'სწორია!':'არა, ცოტა სხვანაირად'}</h2><p><b>${q[4][q[5]]}</b></p><p>${q[6]}</p><button class="go" data-do="cont">გაგრძელება</button>`)}
+
+/* ---- final report ---- */
+function habits(){const inv=max(1,K.reduce((s,k)=>s+S.a[k],0));return[['საგანგებო ფონდი: 3 თვე ან მეტი',months()>=3],['ძვირი ვალი არ გაქვს',S.debt<1],['ერთ კომპანიაში 15%-ზე ნაკლებია',S.a.stk/inv<.15],['კრახში გეგმას მიჰყევი',!S.sold],['საკუთარ უნარში ჩადე',S.skill>0],[`კითხვები: ${S.okq}/${S.doneq}`,S.doneq>0&&S.okq/S.doneq>=.7]]}
+function end(full){ui=room?'end':'';$('sh').hidden=true;w3('setMood',1);w3('labels');hud();if(room&&full!==1){const t=$('mc').scrollTop,o=!$('md').hidden;modal(finalUI());if(o)$('mc').scrollTop=t;return}ui='';const n=net(),R=[['შენ',n,1],['იგივე დანაზოგი დიდ ხეში',S.alt.idx],['იგივე დანაზოგი ბანკში',S.alt.save],['იგივე დანაზოგი სკივრში',S.alt.cash]],mx=max(1,...R.map(r=>r[1])),h=habits(),g=h.filter(x=>x[1]).length;
+  const rk=S.risk===null?'':`<p>თავიდან თქვი, რომ <b>${['მშვიდი','ზომიერი','გაბედული'][S.risk]}</b> ინვესტორი ხარ. ${S.sold?'კრახის დროს კი ყველაფერი გაყიდე. ნამდვილი რისკის ატანა ასეთ მომენტში ჩანს.':'კრახს გაყიდვის გარეშე გაუძელი. გახსოვდეს, რომ ნამდვილ ფულზე ეს უფრო ძნელია.'}</p>`;
+  modal(`<h1>${$$(n)}</h1><p>${YEARS} წლის შედეგი. დღევანდელი ფასებით დაახლოებით <b>${$$(n/S.infl)}</b>. თავისუფლება: <b>${round(freedom()*100)}%</b>${S.won?`, 100%-ს ${S.won} წელში მიაღწიე`:''}.</p>${chart()}${R.map(r=>`<div class="cmp ${r[2]?'me':''}"><p><span>${r[0]}</span><span>${$$(r[1])}</span></p><div><i style="width:${clamp(r[1]/mx*100,1,100)}%"></i></div></div>`).join('')}<h3>შენი ჩვევები: ${g}/6</h3>${h.map(x=>`<p class="hb ${x[1]?'y':''}">${x[0]}</p>`).join('')}${rk}<div class="les"><b>შენი გეგმა ნამდვილ ცხოვრებაში</b><ol>${S.les.slice(0,6).map(k=>`<li>${L[k][2]}</li>`).join('')}</ol></div><button class="ch" data-do="copy">სრული გეგმის კოპირება</button><p class="sm" style="margin-top:9px">ეს ერთი შემთხვევითი ისტორიაა. ნამდვილ ცხოვრებაში მოგების გარანტია არ არსებობს.</p>${room?'<button class="go" data-do="endback">შეჯიბრის ცხრილი</button>':'<button class="go" data-do="new">ახალი თამაში</button>'}<button class="ch" data-do="book">გაკვეთილების წიგნი</button>`)}
+async function copy(){const t='ჩემი ფულის გეგმა\n\n'+S.les.map((k,i)=>`${i+1}. ${L[k][0]}: ${L[k][2]}`).join('\n');const b=document.querySelector('[data-do=copy]');try{await navigator.clipboard.writeText(t);b.textContent='დაკოპირდა'}catch(e){b.outerHTML=`<textarea readonly rows="8" style="width:100%;font:inherit;user-select:text;-webkit-user-select:text">${t}</textarea>`}}
+function book(){modal(`<h2>გაკვეთილები ${S.les.length}/${NL}</h2>${Object.entries(L).map(([k,v])=>S.les.includes(k)?`<div class="bk"><b>${v[0]}</b><br>${v[1]}<p class="do"><b>ნამდვილ ცხოვრებაში:</b> ${v[2]}</p></div>`:`<div class="bk no"><b>ჯერ დაფარულია</b></div>`).join('')}<p class="sm" style="margin-top:8px">საშუალო მოგებები დაახლოებით აშშ-ის 1928-2024 წლების ისტორიას მიჰყვება, თითოეული წელი კი შემთხვევითია. გადასახადი, სესხი და ფასები გამარტივებულია. სასწავლო თამაშია, არა ფინანსური რჩევა.</p><button class="go" data-do="shut">დახურვა</button><button class="ch" data-do="mute">ხმა: ${mute?'არა':'კი'}</button>${room?'<button class="ch" data-do="lob">ოთახის ლინკი</button><button class="ch" data-do="home">ოთახიდან გასვლა</button>':'<button class="ch" data-do="new">თავიდან დაწყება</button><button class="ch" data-do="friends">მეგობრებთან შეჯიბრი</button>'}`)}
+function intro(){modal(`${pic('idx','big')}<h1>ინვესტორის კუნძული</h1><p>20 წელი შენს ხელშია. იშოვე, დახარჯე, დააგროვე და ნახე, სად მიგიყვანს შენი გადაწყვეტილებები.</p><p><b>მიზანი:</b> ინვესტიციებმა შენი წლიური ხარჯი დაფაროს.</p><p class="sm">სასწავლო თამაშია, არა ფინანსური რჩევა.</p><button class="go" data-do="jobs">მარტო თამაში</button><button class="ch vsb" data-do="friends">შეჯიბრი მეგობრებთან (2-4)</button>`)}
+function jobs(){modal(`<h2>ვინ ხარ კუნძულზე?</h2>${Object.entries(JOBS).map(([k,j])=>`<button class="ch" data-job="${k}"><b>${j.n}</b><br>${j.s}</button>`).join('')}`)}
+const RQ=[['ჩადე $10,000. ერთ წელში $7,000 დარჩა. რას იზამ?',['გავყიდი, მეტი რომ არ დავკარგო','დავიცდი','მეტს ვიყიდი']],['რას აირჩევდი?',['გარანტირებულ $300-ს','50% შანსს, რომ $1,000 მივიღო','20% შანსს, რომ $4,000 მივიღო']],['როდის დაგჭირდება ეს ფული?',['2 წელში','5-10 წელში','15 წლის მერე']]];let rq=[];
+function risk(){const i=rq.length;if(i===3){const s=rq.reduce((a,b)=>a+b,0);S.risk=s<2?0:s<5?1:2;return modal(`<h2>შენი პასუხებით: ${['მშვიდი','ზომიერი','გაბედული'][S.risk]}</h2><p>${['დიდი რყევა გაწუხებს ან ფული მალე გჭირდება.','რყევას იტან, თუ საზღვრები აქვს.','დიდ რყევას თანხმდები უფრო მაღალი მოგების იმედით.'][S.risk]}</p><p>თამაშის ბოლოს შევადარებთ, მართლა ასე მოიქეცი თუ არა.</p><button class="go" data-do="start">მაღაროში წასვლა</button>`)}
+  modal(`<p class="sm">რისკის ტესტი, ${i+1}/3</p><h2>${RQ[i][0]}</h2>${RQ[i][1].map((a,j)=>`<button class="ch" data-r="${j}">${a}</button>`).join('')}`)}
+const PRE={c:{save:30,bond:40,home:10,idx:20,stk:0},b:{save:10,bond:25,home:15,idx:50,stk:0},a:{save:0,bond:10,home:10,idx:70,stk:10}};
+const DO={auto,year,next,book,jobs,copy,shut(){S.ph==='end'?end():shut()},friends(){if(!room||!S||!S.jn){leave();history.replaceState(null,'',location.pathname+location.search)}friends()},make,join,share,begin,rematch,report(){end(1)},endback(){end()},lob(){lobby();const b=document.querySelector('[data-do=begin]');b.dataset.do='back2';b.textContent='თამაშში დაბრუნება'},back2(){ui=S.ph==='result'?'rank':'';S.ph==='end'?end():shut()},home(){leave();history.replaceState(null,'',location.pathname+location.search);solo()},res:result,cont(){shut();next()},start(){shut();mine();w3('sync')},new(){leave();S=fresh();plan();rq=[];refresh();$('sh').hidden=true;intro()},mute(){mute=!mute;book()},
+ skill(){const c=up();if(S.a.cash<c||S.skill>4)return;S.a.cash-=c;S.contrib-=c;S.skill++;snd(400,1200,.25);invest();refresh()},
+ debt(){const q=min(S.debt,S.a.cash,S.step||1e12);S.debt-=q;S.a.cash-=q;if(S.debt<1)S.debt=0;snd(400,700);invest();refresh()},
+ tins(){S.ins^=1;invest();refresh()},tmatch(){S.match^=1;invest();refresh()},tauto(){S.auto^=1;if(S.auto)spread();invest();refresh()},rebal(){rebal();snd(400,800,.2);invest();refresh()}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(!S&&!['join','home','friends','make'].includes(d.do)&&!d.mj&&!d.ml)return;
+  if(d.do)DO[d.do]();else if(d.mj||d.ml){const v=$('nm').value;if(d.mj)mk.j=d.mj;else mk.l=d.ml;friends();$('nm').value=v}else if(d.say!==undefined){cast({p:PID,say:+d.say},0);b.disabled=true;setTimeout(()=>b.disabled=false,3000);toast('გაგზავნილია: '+SAY[+d.say])}else if(d.go){if(okRoom(d.go)){history.replaceState(null,'','#'+d.go);enter(d.go);join()}}else if(d.st!==undefined){S.step=+d.st;invest()}else if(d.m)move(d.m,-1);else if(d.p)move(d.p,1);else if(d.i)info(d.i);else if(d.c!==undefined)choose(+d.c);else if(d.q!==undefined)answer(+d.q);
+  else if(d.tab!==undefined){S.tab=+d.tab;invest()}else if(d.life!==undefined){S.life=+d.life;mineUI();if(S.en<=0)$('sf').innerHTML='';save()}else if(d.pre){S.plan={...PRE[d.pre]};invest();save()}else if(d.pl){const[k,v]=d.pl.split(',');S.plan[k]=clamp(S.plan[k]+ +v,0,100);if(OPEN.reduce((s,q)=>s+S.plan[q],0)!==100)S.auto=0;invest();save()}
+  else if(d.ln!==undefined){const l=S.loans[+d.ln],q=min(l.b,S.a.cash,S.step||1e12);l.b-=q;S.a.cash-=q;S.loans=S.loans.filter(x=>x.b>1);snd(400,700);invest();refresh()}
+  else if(d.job){setJob(d.job);refresh();risk()}else if(d.r!==undefined){rq.push(+d.r);risk()}});
+$('bk').onclick=()=>{if($('md').hidden)book()};
+
+function setJob(k){const j=JOBS[k];S.job=k;S.a.cash=j.cash;if(j.loan)S.loans.push({n:'სასწავლო სესხი',b:j.loan,r:.06,p:j.loan*.1359})}
+function play(){shut();if(S.risk===null&&S.y===1&&S.ph==='mine'&&!S.mined){rq=[];return risk()}if(S.ph==='end')end();else if(S.ph==='invest'||S.ph==='event'){S.ph='invest';invest()}else if(S.ph==='result')next();else mine()}
+function solo(){S=null;try{S=JSON.parse(localStorage.getItem(KEY));if(!S){const o=JSON.parse(localStorage.getItem('kundzuli1'));if(o&&o.a&&o.evs&&(o.y>1||o.ph!=='mine')){const f=fresh();S={...f,...o,v:2,a:{...f.a,...o.a},q:[],h2:[]}}}}catch(e){}
+  const ok=S&&S.a&&S.evs&&S.y;if(ok&&!S.tr)S.tr=[0,0,0,0,0];$('sh').hidden=true;if(!ok||(S.y===1&&S.ph==='mine')){S=fresh();plan();w3('sync');w3('labels');hud();intro()}else{w3('sync');w3('labels');hud();play()}}
+if(T3)try{W3=world()}catch(e){console.warn(e)}
+if(!W3)$('labs').innerHTML='<p style="position:fixed;top:90px;left:16px;right:16px;text-align:center;font-weight:700">3D სამყარო ამ ტელეფონზე ვერ ჩაიტვირთა, მაგრამ თამაში მუშაობს.</p>';
+const boot=()=>{const c=location.hash.slice(1);if(LIVE&&okRoom(c))enter(c);else{leave();solo()}};
+addEventListener('hashchange',boot);boot();
+window.isl={peers:()=>peers,all,links:()=>links,get S(){return S},DO,choose,answer,net,EV,freedom,payday};
+}
+</script></body></html>
