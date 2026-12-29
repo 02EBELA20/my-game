@@ -309,7 +309,7 @@ class Link{
     s.onclose=()=>{clearTimeout(kill);clearInterval(this.pi);this.ok=false;netUI();if(!this.dead)setTimeout(()=>this.open(),this.w);this.w=min(this.w*1.7,15000)}}
   got(h,b){const k=h>>4;
     if(k===2){if(b[1])return this.s.close();this.raw(pkt(0x82,[0,1,...ms(TOPIC()+'+'),0]));this.pi=setInterval(()=>this.raw(pkt(0xC0,[])),20000)}
-    else if(k===9){this.ok=true;this.w=1000;netUI();if(S&&S.jn)push()}
+    else if(k===9){this.ok=true;this.w=1000;netUI();if(S&&S.jn)push();if(ui==='lobby'&&!document.querySelector('[data-do=back2]'))lobby()}
     else if(k===3){const l=b[0]<<8|b[1];let m;try{m=JSON.parse(td.decode(b.subarray(2+l+((h>>1&3)?2:0))))}catch(e){return}try{hear(m,!!(h&1))}catch(e){console.warn(e)}}}
   raw(u){if(this.s&&this.s.readyState===1)this.s.send(u)}
   end(){this.dead=1;try{this.s.close()}catch(e){}}}
